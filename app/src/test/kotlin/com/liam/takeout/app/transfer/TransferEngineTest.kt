@@ -60,10 +60,12 @@ class TransferEngineTest {
 
     @Test fun destination_fails_then_resume(@TempDir d: File) {
         val ok = RecDest("ok"); val bad = RecDest("bad", fail = true)
-        val env = Env(d, split("a.jpg" to "A", "a.jpg.json" to json, "b.jpg" to "B", "b.jpg.json" to json), listOf(ok, bad))
+        val env = Env(d, listOf(ByteArray(0)).let { split("a.jpg" to "A", "a.jpg.json" to json, "b.jpg" to "B", "b.jpg.json" to json) }, listOf(ok, bad))
         val s = env.engine().run()
-        assertTrue(s is TransferState.Failed)
-        assertEquals(1, ok.sends.size) // engine drains after a failure; the rest comes on resume
+        assertTrue(s is TransferState.NeedsAttention)
+        assertTrue((s as TransferState.NeedsAttention).pending.containsKey("bad"))
+        assertEquals(listOf(0), env.downloads) // part1 never downloaded: bounded disk
+        assertEquals(1, ok.sends.size)
         assertTrue(File(d, "part0.tgz").exists()) // rule 5
         assertTrue(env.saved.last().pending.containsKey("bad"))
         bad.fail = false; val before = ok.sends.size
@@ -71,6 +73,18 @@ class TransferEngineTest {
         assertEquals(before + 1, ok.sends.size) // only b.jpg; a.jpg not re-sent (anti-dup)
         assertEquals(2, ok.sends.toSet().size)
         assertEquals(2, bad.sends.size)
+    }
+
+    @Test fun classify_download_errors() {
+        fun r(e: Exception) = (classifyDownloadError(e) as? PausedException)?.reason
+        for (e in listOf(java.net.UnknownHostException(), java.net.ConnectException(), java.net.SocketTimeoutException(),
+            java.net.NoRouteToHostException(), java.net.SocketException("reset"), javax.net.ssl.SSLException("x"), java.io.EOFException()))
+            assertEquals(PauseReason.WIFI, r(e), e.javaClass.name)
+        assertEquals(PauseReason.AUTH, r(java.io.IOException("HTTP 401 for https://x")))
+        assertEquals(PauseReason.AUTH, r(java.io.IOException("HTTP 403 for https://x")))
+        assertNull(r(java.io.IOException("HTTP 500 for https://x")))
+        assertNull(r(IllegalStateException("x")))
+        assertEquals(PauseReason.AUTH, r(PausedException(PauseReason.AUTH)))
     }
 
     @Test fun auth_expiry_then_resume(@TempDir d: File) {

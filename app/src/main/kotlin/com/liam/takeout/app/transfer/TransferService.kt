@@ -37,7 +37,7 @@ class TransferService : Service() {
         TransferState.PausedWifi -> getString(R.string.transfer_paused_wifi)
         TransferState.PausedAuth -> getString(R.string.transfer_paused_auth)
         is TransferState.Done -> getString(R.string.transfer_progress, s.sent)
-        is TransferState.Failed -> getString(R.string.transfer_title) // no detail: avoid leaking anything sensitive
+        is TransferState.NeedsAttention, is TransferState.Failed -> getString(R.string.transfer_title) // no detail: avoid leaking anything sensitive
     }
 
     private fun notif(text: String): Notification =

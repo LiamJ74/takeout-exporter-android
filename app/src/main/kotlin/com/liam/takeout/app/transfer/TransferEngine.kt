@@ -17,14 +17,19 @@ sealed interface TransferState {
     data object PausedWifi : TransferState
     data object PausedAuth : TransferState
     data class Done(val sent: Int) : TransferState
+    /** A destination failed: resumable (re-run from 0, anti-dup). Not a hard failure. */
+    data class NeedsAttention(val pending: Map<String, List<String>>) : TransferState
+    /** Hard, non-resumable failure. */
     data class Failed(val reason: String) : TransferState
 }
+
+private class DestFailedStop : Exception()
 
 /** Maps transport failures to a pause; anything else is a real failure. */
 fun classifyDownloadError(e: Exception): Exception = when {
     e is PausedException -> e
-    e is java.net.UnknownHostException || e is java.net.ConnectException ||
-        e is java.net.SocketTimeoutException || e is java.net.NoRouteToHostException -> PausedException(PauseReason.WIFI)
+    e is java.net.SocketException || e is java.net.UnknownHostException || // SocketException covers ConnectException/NoRouteToHost
+        e is java.net.SocketTimeoutException || e is javax.net.ssl.SSLException || e is java.io.EOFException -> PausedException(PauseReason.WIFI)
     e is java.io.IOException && Regex("HTTP (401|403)\\b").containsMatchIn(e.message.orEmpty()) -> PausedException(PauseReason.AUTH)
     else -> e
 }
@@ -50,14 +55,19 @@ class TransferEngine(
     fun run(): TransferState {
         val parts = (0 until partCount).map(partFile)
         var current = 0
+        val failedDests = LinkedHashSet<String>()
         fun state(pending: Map<String, List<String>>) = CampaignState(jobId, userId, partCount, current, pending)
         val result = try {
             runPipeline(
                 parts, destinations, layout, store, tmpDir,
                 onProgress = { onState(TransferState.Running(it)) },
                 onPartConsumed = { it.delete() },
+                onDestFailed = { failedDests += it },
                 openPart = { f ->
                     // index via identity-ish lookup; partFile is injective so indexOf is exact
+                    // Rule 5 + bounded disk: once a destination failed we can neither delete parts nor stage more.
+                    // ponytail: one flaky destination pauses the whole campaign until resume; healthy dests don't continue.
+                    if (failedDests.isNotEmpty()) throw DestFailedStop()
                     current = parts.indexOf(f)
                     signal()?.let { throw PausedException(it) }
                     try { download(current, f) } catch (e: Exception) { f.delete(); throw classifyDownloadError(e) }
@@ -67,12 +77,16 @@ class TransferEngine(
         } catch (e: PausedException) {
             saveState(state(emptyMap()))
             return (if (e.reason == PauseReason.WIFI) TransferState.PausedWifi else TransferState.PausedAuth).also(onState)
+        } catch (e: DestFailedStop) {
+            val pending = failedDests.associateWith { emptyList<String>() } // names only; photo list unavailable on abort
+            saveState(state(pending))
+            return TransferState.NeedsAttention(pending).also(onState)
         } catch (e: Exception) {
             return TransferState.Failed(e.javaClass.simpleName).also(onState)
         }
         saveState(state(result.pending))
         val s = if (result.pending.isEmpty()) TransferState.Done(result.sent)
-        else TransferState.Failed("destination failed: ${result.pending.keys.joinToString()}")
+        else TransferState.NeedsAttention(result.pending)
         return s.also(onState)
     }
 }
