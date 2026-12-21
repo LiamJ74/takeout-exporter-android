@@ -54,11 +54,14 @@ fun readParts(parts: List<File>, onPartConsumed: (File) -> Unit = {}, handler: T
     TarArchiveInputStream(src).use { tar ->
         while (true) {
             val e = tar.nextEntry ?: break
+            // partEnds[i] n'est connu qu'une fois la part lue jusqu'au bout (0 = pas encore) : ce n'est le cas
+            // qu'après la lecture de l'en-tête suivant, d'où la libération ici (avant le handler) ET après.
+            fun release() { while (released < parts.size && src.partEnds[released] in 1..consumed) onPartConsumed(parts[released++]) }
+            release()
             if (e.isDirectory) { consumed += 512; continue }
             handler.handle(e.name, e.size, tar)
             consumed += tarBlockSize(e.size)
-            // partEnds[i] n'est connu qu'une fois la part lue jusqu'au bout (0 = pas encore).
-            while (released < parts.size && src.partEnds[released] in 1..consumed) onPartConsumed(parts[released++])
+            release()
         }
     }
     // Les blocs zéro de fin ne sont pas comptés : libère le reste.
