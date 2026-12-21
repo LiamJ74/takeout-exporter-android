@@ -33,4 +33,11 @@
     <string name="notif_channel_transfer">Transfer</string>
     <string name="notif_ready">Your export is ready</string>
     <string name="guidance_format">Choose the .tgz format and 2 GB parts.</string>
+    <string name="destinations_test_reason_auth">Credentials rejected</string>
+    <string name="destinations_test_reason_denied">Access denied</string>
+    <string name="destinations_test_reason_not_found">Not found</string>
+    <string name="destinations_test_reason_http">Network or server error</string>
+    <string name="destinations_test_reason_bad_config">Invalid configuration</string>
+    <string name="destinations_test_reason_bad_response">Unexpected response</string>
+    <string name="destinations_test_reason_host_key_changed">Host key changed</string>
 </resources>
