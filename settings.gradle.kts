@@ -9,3 +9,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "takeout-exporter-android"
 include(":engine")
+include(":google")
