@@ -22,7 +22,7 @@ Le seul moyen officiel d'obtenir les photos originales est **Google Takeout** (l
 - Extraction des photos de chaque part (tar.gz), **rangement par année** (date lue dans le JSON annexe Takeout).
 - Destinations : **kDrive** (natif REST), **SFTP/WebDAV**, **dossier local/SD/USB-C**, **S3/B2** — code des backends réutilisé depuis Rafale Android. Le **local** écrit les **photos extraites** sur le stockage de l'appareil (interne, carte SD, clé USB-C via SAF/`DocumentFile`) — le principe « pas d'archive entière » tient toujours (on stocke les photos, jamais le `.tgz` complet), mais l'utilisateur doit avoir l'espace pour ce qu'il garde.
 - **Anti-doublon** par destination (ne pas renvoyer ce qui l'a déjà été).
-- FR d'abord (EN possible plus tard).
+- **Bilingue FR + EN dès la v1** : tous les textes externalisés (`res/values/strings.xml` + `values-en/`), aucun texte en dur dans le code ; la langue suit celle du système (surchargeable si besoin). Seuls les textes côté Google (écran de connexion) ne sont pas traduits par l'app (ils suivent la langue du compte Google). **v2 : viser le plus de langues possible** — l'externalisation des textes dès la v1 rend l'ajout d'un `values-<lang>/` quasi gratuit par langue.
 - **Compatible format pliable / grand écran (fold)** : layout responsive (Compose `WindowSizeClass`), lisible et utilisable aussi bien écran replié que déplié ; pas d'UI figée en largeur téléphone.
 
 ## Non-objectifs (v1)
