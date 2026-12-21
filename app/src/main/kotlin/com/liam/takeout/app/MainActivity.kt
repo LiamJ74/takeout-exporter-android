@@ -1,16 +1,23 @@
 package com.liam.takeout.app
 
+import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
+import com.liam.takeout.app.ui.AppNav
 
 object AppInfo { const val ID = "com.liam.takeout" }
 
 class MainActivity : ComponentActivity() {
+    @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { MaterialTheme { Surface {} } }
+        requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0) // transfer progress notification
+        setContent {
+            MaterialTheme { AppNav(Graph.vm, calculateWindowSizeClass(this).widthSizeClass) }
+        }
     }
 }

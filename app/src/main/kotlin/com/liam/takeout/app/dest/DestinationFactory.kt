@@ -9,9 +9,11 @@ import java.io.File
 /** Minimal seam so tests can fake the encrypted store. */
 interface Secrets { fun get(id: String): String? }
 
+@kotlinx.serialization.Serializable
 enum class DestKind { S3, WEBDAV, FTP, SFTP, SCP, KDRIVE, LOCAL }
 
 /** UI-facing, secret-free. The secret lives in SecretStore under [id]. */
+@kotlinx.serialization.Serializable
 data class DestConfig(
     val id: String,
     val kind: DestKind,
@@ -50,11 +52,8 @@ fun buildDestination(
     if (cfg.kind == DestKind.LOCAL) return SafDestination(DocumentTreeWriter(context, Uri.parse(cfg.treeUri)), cfg.label)
     val storage = storageFor(cfg)
     val secret = secrets.get(cfg.id) ?: ""
-    // WARNING: no host-key verification yet. Until Task 9 persists the learned fingerprint back into
-    // cfg.hostKey, cfg.hostKey is null on every build, so the SSH backend ACCEPTS ANY host key on EVERY
-    // connect and a changed key is NOT detected. Real TOFU (reject-on-change) only takes effect once the
-    // learned fingerprint is persisted and reloaded into cfg.hostKey. SFTP/SCP must not be offered in
-    // the UI until then.
+    // Host-key TOFU: callers (DestRepo) persist the fingerprint via onHostKeyLearned and reload it into cfg.hostKey,
+    // after which the SSH backend rejects a changed key (surfaced by test() as host_key_changed).
     return CloudDestination(cfg.label, makeBackend(storage, secret) { fp -> onHostKeyLearned(cfg.id, fp) }, storage, tmpDir)
 }
 

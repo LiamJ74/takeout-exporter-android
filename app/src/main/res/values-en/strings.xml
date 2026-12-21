@@ -40,4 +40,24 @@
     <string name="destinations_test_reason_bad_config">Invalid configuration</string>
     <string name="destinations_test_reason_bad_response">Unexpected response</string>
     <string name="destinations_test_reason_host_key_changed">Host key changed</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
+    <string name="error_transfer">The transfer failed.</string>
+    <string name="state_create">Create the export</string>
+    <string name="attention_title">A destination needs your attention</string>
+    <string name="attention_resume">Resume</string>
+    <string name="destinations_continue">Continue</string>
+    <string name="destinations_delete">Delete</string>
+    <string name="destinations_save">Save</string>
+    <string name="destinations_pick_folder">Pick a folder</string>
+    <string name="field_label">Name</string>
+    <string name="field_endpoint">Endpoint</string>
+    <string name="field_region">Region</string>
+    <string name="field_bucket">Bucket</string>
+    <string name="field_access_key">Access key</string>
+    <string name="field_url">URL</string>
+    <string name="field_host">Host</string>
+    <string name="field_port">Port</string>
+    <string name="field_user">User</string>
+    <string name="field_drive_id">Drive ID</string>
+    <string name="field_secret">Secret</string>
 </resources>
