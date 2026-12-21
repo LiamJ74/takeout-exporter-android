@@ -8,6 +8,7 @@ import android.webkit.CookieManager
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
+import com.liam.takeout.google.takeoutHomeUrl
 
 /** Hosts Google's own sign-in page. No JS injected, no field reading; only the cookie jar is checked. */
 class SignInActivity : ComponentActivity() {
@@ -21,11 +22,11 @@ class SignInActivity : ComponentActivity() {
             override fun onPageFinished(view: WebView, url: String?) = check()
         }
         setContentView(web)
-        web.loadUrl("https://takeout.google.com/")
+        web.loadUrl(takeoutHomeUrl())
     }
 
     private fun check() {
-        val c = CookieManager.getInstance().getCookie("https://takeout.google.com").orEmpty()
+        val c = CookieManager.getInstance().getCookie(takeoutHomeUrl()).orEmpty()
         if (c.contains("SID=") || c.contains("__Secure-1PSID")) {
             setResult(Activity.RESULT_OK)
             finish()
