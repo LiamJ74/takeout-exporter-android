@@ -17,7 +17,7 @@ class SecretStoreTest {
     private val ctx: Context = ApplicationProvider.getApplicationContext()
 
     @After
-    fun cleanUp() = SecretStore(ctx).remove("s3-key")
+    fun cleanUp() { SecretStore(ctx).remove("s3-key") }
 
     @Test
     fun roundTrip() {
