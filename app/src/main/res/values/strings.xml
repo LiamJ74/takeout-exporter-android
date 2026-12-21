@@ -1,1 +1,36 @@
-<resources><string name="app_name">Takeout Exporter</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Takeout Exporter</string>
+    <string name="connexion_title">Connexion à votre compte</string>
+    <string name="connexion_subtitle">La page de connexion est celle du fournisseur lui-même : l\'application ne voit jamais votre mot de passe.</string>
+    <string name="connexion_cta">Se connecter</string>
+    <string name="destinations_title">Destinations</string>
+    <string name="destinations_empty">Aucune destination. Ajoutez-en une.</string>
+    <string name="destinations_add">Ajouter une destination</string>
+    <string name="destinations_test">Tester</string>
+    <string name="destinations_test_ok">Connexion réussie</string>
+    <string name="destinations_test_fail">Échec : %1$s</string>
+    <string name="dest_kind_s3">S3</string>
+    <string name="dest_kind_webdav">WebDAV</string>
+    <string name="dest_kind_ftp">FTP</string>
+    <string name="dest_kind_sftp">SFTP</string>
+    <string name="dest_kind_scp">SCP</string>
+    <string name="dest_kind_kdrive">kDrive</string>
+    <string name="dest_kind_local">Dossier de l\'appareil</string>
+    <string name="state_creating">Création de l\'export…</string>
+    <string name="state_preparing">Préparation en cours — cela peut prendre des heures, voire des jours. Nous vous préviendrons.</string>
+    <string name="state_expired">L\'export a expiré</string>
+    <string name="state_recreate">Recréer l\'export</string>
+    <string name="ready_title">Prêt à transférer</string>
+    <string name="ready_cta">Tout transférer</string>
+    <string name="transfer_title">Transfert en cours</string>
+    <string name="transfer_progress">%1$d photos transférées</string>
+    <string name="transfer_paused_wifi">En pause — en attente du Wi-Fi</string>
+    <string name="transfer_paused_auth">En pause — reconnectez-vous pour continuer</string>
+    <string name="transfer_wifi_only">Wi-Fi uniquement</string>
+    <string name="done_title">Terminé</string>
+    <string name="done_summary">%1$d photos transférées vers %2$d destination(s). Rien n\'a été supprimé.</string>
+    <string name="notif_channel_transfer">Transfert</string>
+    <string name="notif_ready">Votre export est prêt</string>
+    <string name="guidance_format">Choisissez le format .tgz et des parts de 2 Go.</string>
+</resources>

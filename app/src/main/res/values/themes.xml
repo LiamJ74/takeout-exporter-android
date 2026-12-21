@@ -1,1 +1,7 @@
-<resources><style name="Theme.Takeout" parent="android:Theme.Material.Light.NoActionBar" /></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Takeout" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/indigo</item>
+        <item name="android:colorPrimary">@color/indigo</item>
+    </style>
+</resources>

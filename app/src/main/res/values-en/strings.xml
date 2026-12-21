@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Takeout Exporter</string>
+    <string name="connexion_title">Sign in to your account</string>
+    <string name="connexion_subtitle">The sign-in page belongs to the provider itself: the app never sees your password.</string>
+    <string name="connexion_cta">Sign in</string>
+    <string name="destinations_title">Destinations</string>
+    <string name="destinations_empty">No destination yet. Add one.</string>
+    <string name="destinations_add">Add a destination</string>
+    <string name="destinations_test">Test</string>
+    <string name="destinations_test_ok">Connection OK</string>
+    <string name="destinations_test_fail">Failed: %1$s</string>
+    <string name="dest_kind_s3">S3</string>
+    <string name="dest_kind_webdav">WebDAV</string>
+    <string name="dest_kind_ftp">FTP</string>
+    <string name="dest_kind_sftp">SFTP</string>
+    <string name="dest_kind_scp">SCP</string>
+    <string name="dest_kind_kdrive">kDrive</string>
+    <string name="dest_kind_local">Device folder</string>
+    <string name="state_creating">Creating your export…</string>
+    <string name="state_preparing">Preparing — this can take hours, even days. We\'ll notify you.</string>
+    <string name="state_expired">The export has expired</string>
+    <string name="state_recreate">Recreate the export</string>
+    <string name="ready_title">Ready to transfer</string>
+    <string name="ready_cta">Transfer everything</string>
+    <string name="transfer_title">Transferring</string>
+    <string name="transfer_progress">%1$d photos transferred</string>
+    <string name="transfer_paused_wifi">Paused — waiting for Wi-Fi</string>
+    <string name="transfer_paused_auth">Paused — sign in again to continue</string>
+    <string name="transfer_wifi_only">Wi-Fi only</string>
+    <string name="done_title">Done</string>
+    <string name="done_summary">%1$d photos transferred to %2$d destination(s). Nothing was deleted.</string>
+    <string name="notif_channel_transfer">Transfer</string>
+    <string name="notif_ready">Your export is ready</string>
+    <string name="guidance_format">Choose the .tgz format and 2 GB parts.</string>
+</resources>
