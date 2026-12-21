@@ -17,12 +17,12 @@ internal object Http {
 
     /** Requête HTTP ; avec [file], le corps est lu en streaming depuis [offset] sur [length] octets. */
     fun call(method: String, url: String, headers: Map<String, String>, body: ByteArray? = null,
-             file: File? = null, offset: Long = 0, length: Long = 0, progress: ((Long) -> Unit)? = null): Resp {
+             file: File? = null, offset: Long = 0, length: Long = 0, progress: ((Long) -> Unit)? = null, readTimeoutMs: Int = 120_000): Resp {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
             c.requestMethod = method
             c.connectTimeout = 20_000
-            c.readTimeout = 120_000
+            c.readTimeout = readTimeoutMs
             c.instanceFollowRedirects = false
             headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
             if (file != null) {
