@@ -27,9 +27,12 @@ class SignInActivity : ComponentActivity() {
 
     private fun check() {
         val c = CookieManager.getInstance().getCookie(takeoutHomeUrl()).orEmpty()
-        if (c.contains("SID=") || c.contains("__Secure-1PSID")) {
+        if (hasSessionCookie(c)) {
             setResult(Activity.RESULT_OK)
             finish()
         }
     }
 }
+
+internal fun hasSessionCookie(cookies: String): Boolean =
+    cookies.split("; ").any { it.substringBefore('=') in setOf("SID", "__Secure-1PSID") }

@@ -28,6 +28,8 @@ class UrlConnectionTransport(
             val c = URL(cur).openConnection() as HttpURLConnection
             try {
                 c.instanceFollowRedirects = false
+                c.connectTimeout = 30_000
+                c.readTimeout = 30_000
                 c.requestMethod = m
                 headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
                 c.setRequestProperty("User-Agent", userAgent())
@@ -42,6 +44,7 @@ class UrlConnectionTransport(
                     if (c.responseCode != 307 && c.responseCode != 308) { m = "GET"; b = null }
                     return@repeat
                 }
+                if (c.responseCode !in 200..299) throw java.io.IOException("HTTP ${c.responseCode} for $cur")
                 return use(c)
             } finally {
                 c.disconnect()
@@ -50,10 +53,7 @@ class UrlConnectionTransport(
         error("too many redirects")
     }
 
-    private fun text(c: HttpURLConnection): String {
-        val s = if (c.responseCode >= 400) c.errorStream else c.inputStream
-        return s?.use { String(it.readBytes()) }.orEmpty()
-    }
+    private fun text(c: HttpURLConnection): String = c.inputStream.use { String(it.readBytes()) }
 
     override fun get(url: String, headers: Map<String, String>) =
         open(url, "GET", headers, null, null, ::text)
@@ -63,7 +63,6 @@ class UrlConnectionTransport(
 
     override fun download(url: String, headers: Map<String, String>, dest: File, range: Long?, onBytes: (Long) -> Unit) {
         open(url, "GET", headers, null, range) { c ->
-            check(c.responseCode in 200..299) { "HTTP ${c.responseCode}" }
             val append = range != null && c.responseCode == 206
             var total = if (append) range!! else 0L
             java.io.FileOutputStream(dest, append).use { out ->
