@@ -40,7 +40,7 @@ class DestinationFactoryTest {
     @Test fun s3BuildsCloudDestinationWithSecretFromStore() {
         var seen: Pair<Storage, String>? = null
         val d = buildDestination(ctx, s3, FakeSecrets(mapOf("d1" to secret)), File("."),
-            { st, sec, _ -> seen = st to sec; FakeBackend() })
+            makeBackend = { st, sec, _ -> seen = st to sec; FakeBackend() })
         assertIs<CloudDestination>(d)
         assertEquals(secret, seen!!.second)
         assertEquals(Kind.S3, seen!!.first.kind)
@@ -51,10 +51,20 @@ class DestinationFactoryTest {
     @Test fun missingSecretIsEmptyAndKdriveCarriesDriveId() {
         var seen: Pair<Storage, String>? = null
         buildDestination(ctx, DestConfig("k", DestKind.KDRIVE, "kd", driveId = "123"), FakeSecrets(emptyMap()), File("."),
-            { st, sec, _ -> seen = st to sec; FakeBackend() })
+            makeBackend = { st, sec, _ -> seen = st to sec; FakeBackend() })
         assertEquals("", seen!!.second)
         assertEquals(Kind.KDRIVE, seen!!.first.kind)
         assertEquals("123", seen!!.first.bucket)
+    }
+
+    @Test fun sftpPinsHostKeyAndSurfacesLearnedKey() {
+        val cfg = DestConfig("s", DestKind.SFTP, "ssh", host = "h", user = "u", hostKey = "PINNED")
+        var st: Storage? = null
+        val learned = mutableListOf<Pair<String, String>>()
+        buildDestination(ctx, cfg, FakeSecrets(emptyMap()), File("."), { id, fp -> learned += id to fp },
+            { s, _, h -> st = s; h("NEWFP"); FakeBackend() })
+        assertEquals("PINNED", st!!.hostKey)
+        assertEquals(listOf("s" to "NEWFP"), learned)
     }
 
     @Test fun localBuildsSafDestination() {
