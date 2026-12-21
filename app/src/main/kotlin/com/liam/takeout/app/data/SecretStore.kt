@@ -14,7 +14,7 @@ class SecretStore(context: Context) {
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
     )
 
-    fun put(id: String, secret: String) = prefs.edit().putString(id, secret).apply()
+    fun put(id: String, secret: String) = prefs.edit().putString(id, secret).commit()
     fun get(id: String): String? = prefs.getString(id, null)
-    fun remove(id: String) = prefs.edit().remove(id).apply()
+    fun remove(id: String) = prefs.edit().remove(id).commit()
 }
