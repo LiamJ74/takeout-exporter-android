@@ -66,6 +66,8 @@ fun runPipeline(
 
     readParts(parts, { if (failed.isEmpty()) onPartConsumed(it) }) { path, _, stream ->
         when {
+            // A destination failed: drain only (reader requires it), stage nothing -> bounded peak storage.
+            failed.isNotEmpty() -> stream.copyTo(java.io.OutputStream.nullOutputStream())
             path.endsWith(".json") -> {
                 val sc = parseSidecar(stream.readBytes())
                 if (sc != null) pairer.pushJson(path, sc)?.let { p -> buffered.remove(p)?.let { emit(p, it, sc) } }
@@ -79,7 +81,7 @@ fun runPipeline(
             else -> stream.copyTo(java.io.OutputStream.nullOutputStream())
         }
     }
-    for ((p, f) in buffered) emit(p, f, null)
+    if (failed.isEmpty()) for ((p, f) in buffered) emit(p, f, null)
 
     return PipelineResult(sent, pending, failed.isEmpty())
 }

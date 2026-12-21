@@ -66,12 +66,16 @@ class Pairer {
 
     fun pushJson(jsonPath: String, sidecar: Sidecar): String? {
         val photo = photoNameFor(jsonPath)
+        if (pending.remove(photo)) return photo // caller holds the sidecar; don't stash
         sidecars[photo] = sidecar
-        return if (pending.remove(photo)) photo else null
+        return null
     }
 
-    fun pushPhoto(photoPath: String): Sidecar? =
-        sidecars[photoPath] ?: run { pending.add(photoPath); null }
+    fun pushPhoto(photoPath: String): Sidecar? {
+        sidecars.remove(photoPath)?.let { return it }
+        pending.add(photoPath)
+        return null
+    }
 
     fun take(photoPath: String): Sidecar? = sidecars.remove(photoPath)
 

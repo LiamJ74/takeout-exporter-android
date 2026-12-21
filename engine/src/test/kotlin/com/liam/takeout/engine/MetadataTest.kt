@@ -36,8 +36,18 @@ class MetadataTest {
     @Test fun pairs_photo_then_json() {
         val p = Pairer(); assertNull(p.pushPhoto("a.jpg"))
         assertEquals("a.jpg", p.pushJson("a.jpg.json", Sidecar(takenTimestamp = 2)))
-        assertEquals(2L, p.take("a.jpg")?.takenTimestamp)
+        assertNull(p.take("a.jpg")) // unblock path stashed nothing
         assertEquals(emptyList<String>(), p.flush())
     }
     @Test fun flush_returns_unpaired() { val p = Pairer(); p.pushPhoto("x.jpg"); assertEquals(listOf("x.jpg"), p.flush()) }
+    @Test fun json_first_sidecar_removed_on_photo() {
+        val p = Pairer(); p.pushJson("a.jpg.json", Sidecar(takenTimestamp = 1))
+        assertEquals(1L, p.pushPhoto("a.jpg")?.takenTimestamp)
+        assertNull(p.pushPhoto("a.jpg"))
+    }
+    @Test fun photo_first_unblock_does_not_stash() {
+        val p = Pairer(); assertNull(p.pushPhoto("a.jpg"))
+        assertEquals("a.jpg", p.pushJson("a.jpg.json", Sidecar(takenTimestamp = 2)))
+        assertNull(p.pushPhoto("a.jpg"))
+    }
 }

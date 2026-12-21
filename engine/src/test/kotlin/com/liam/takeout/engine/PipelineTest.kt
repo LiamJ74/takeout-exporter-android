@@ -102,4 +102,13 @@ class PipelineTest {
         assertEquals(0, run(p, dests, tmp, store).sent)
         assertFalse(File(ok, "2021/a-1.jpg").exists())
     }
+
+    @Test fun failure_stops_staging_new_temp_files(@TempDir w: File, @TempDir tmp: File) {
+        val p = parts(w, "a.jpg" to "AAA", "a.jpg.json" to json(ts2021),
+            "b.jpg" to "B", "c.jpg" to "C", "d.jpg" to "D", "e.jpg" to "E")
+        val r = run(p, listOf(FailingDestination()), tmp)
+        assertFalse(r.canDeleteParts)
+        assertEquals(listOf("2021/a.jpg"), r.pending["failing"])
+        assertEquals(1, tmp.walkTopDown().count { it.isFile }) // only a.jpg's temp; b..e never staged
+    }
 }
