@@ -5,7 +5,8 @@ import java.net.URI
 import java.util.UUID
 
 enum class Kind(val title: String, val defaultPort: Int) {
-    S3("S3", 443), WEBDAV("WebDAV", 443), FTP("FTP", 21), SFTP("SFTP", 22), SCP("SCP", 22);
+    S3("S3", 443), WEBDAV("WebDAV", 443), FTP("FTP", 21), SFTP("SFTP", 22), SCP("SCP", 22),
+    KDRIVE("kDrive", 443); // driveId porté par Storage.bucket
     val isSsh get() = this == SFTP || this == SCP
     val usesHost get() = this == FTP || isSsh
 }
