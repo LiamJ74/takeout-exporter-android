@@ -59,4 +59,11 @@ class PartReaderTest {
         assert(ev.indexOf("released:part0.tgz") in 0 until ev.indexOf("handled:b.txt")) { "$ev" }
         assertEquals(listOf("part0.tgz", "part1.tgz", "part2.tgz"), ev.filter { it.startsWith("released") }.map { it.substring(9) })
     }
+
+    @Test fun openPart_is_called_lazily_once_per_part_in_order(@TempDir dir: File) {
+        val ps = parts(dir, END_A)
+        val ev = mutableListOf<String>()
+        readParts(ps, { ev += "released:${it.name}" }, { ev += "open:${it.name}"; it.inputStream() }) { p, _, s -> s.readBytes(); ev += "handled:$p" }
+        assertEquals(listOf("open:part0.tgz", "handled:a.txt", "open:part1.tgz", "released:part0.tgz", "handled:b.txt", "released:part1.tgz"), ev)
+    }
 }

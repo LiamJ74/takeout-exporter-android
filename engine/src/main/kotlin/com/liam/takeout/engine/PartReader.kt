@@ -15,7 +15,7 @@ fun interface TarEntryHandler {
 private fun tarBlockSize(n: Long) = 512 + (n + 511) / 512 * 512
 
 /** Concatène la sortie décompressée de chaque part, en enregistrant la fin cumulée de chacune. */
-private class ConcatGzipStream(private val parts: List<File>) : InputStream() {
+private class ConcatGzipStream(private val parts: List<File>, private val openPart: (File) -> InputStream) : InputStream() {
     val partEnds = LongArray(parts.size)
     private var idx = -1
     private var cur: InputStream? = null
@@ -31,7 +31,7 @@ private class ConcatGzipStream(private val parts: List<File>) : InputStream() {
         while (true) {
             val c = cur ?: run {
                 if (++idx >= parts.size) return -1
-                GzipCompressorInputStream(BufferedInputStream(parts[idx].inputStream())).also { cur = it }
+                GzipCompressorInputStream(BufferedInputStream(openPart(parts[idx]))).also { cur = it }
             }
             val n = c.read(buf, off, len)
             if (n >= 0) { total += n; return n }
@@ -47,8 +47,13 @@ private class ConcatGzipStream(private val parts: List<File>) : InputStream() {
  * décompressée est un morceau du tar global. Appelle [handler] par entrée ; appelle [onPartConsumed] dès
  * qu'une part a été entièrement lue (l'appelant pourra l'effacer).
  */
-fun readParts(parts: List<File>, onPartConsumed: (File) -> Unit = {}, handler: TarEntryHandler) {
-    val src = ConcatGzipStream(parts)
+fun readParts(
+    parts: List<File>,
+    onPartConsumed: (File) -> Unit = {},
+    openPart: (File) -> InputStream = { it.inputStream() },
+    handler: TarEntryHandler,
+) {
+    val src = ConcatGzipStream(parts, openPart)
     var consumed = 0L
     var released = 0
     TarArchiveInputStream(src).use { tar ->

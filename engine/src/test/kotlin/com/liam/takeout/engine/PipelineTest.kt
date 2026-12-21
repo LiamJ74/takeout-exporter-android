@@ -16,6 +16,12 @@ class FailingDestination : Destination {
     override fun send(relPath: String, source: InputStream, size: Long) = throw java.io.IOException("boom")
 }
 
+class ExistsThrowsDestination : Destination {
+    override val name = "A"
+    override fun exists(relPath: String): Boolean = throw java.io.IOException("auth")
+    override fun send(relPath: String, source: InputStream, size: Long) {}
+}
+
 class PipelineTest {
     /** One tar (like a real Takeout), gzipped as a single part, or cut after [cutAfter] entries (<512 B each = 1024 B in tar). */
     private fun parts(dir: File, vararg entries: Pair<String, String>, cutAfter: Int? = null): List<File> {
@@ -110,5 +116,16 @@ class PipelineTest {
         assertFalse(r.canDeleteParts)
         assertEquals(listOf("2021/a.jpg"), r.pending["failing"])
         assertEquals(1, tmp.walkTopDown().count { it.isFile }) // only a.jpg's temp; b..e never staged
+    }
+
+    @Test fun exists_throwing_marks_dest_failed_and_continues(@TempDir ok: File, @TempDir w: File, @TempDir tmp: File) {
+        val p = parts(w, "a.jpg" to "AAA", "a.jpg.json" to json(ts2021))
+        val failed = mutableListOf<String>()
+        val r = runPipeline(p, listOf(ExistsThrowsDestination(), LocalDestination(ok, "B")), Layout.YEAR,
+            InMemorySentStore(), tmp, onDestFailed = { failed += it })
+        assertEquals("AAA", File(ok, "2021/a.jpg").readText())
+        assertEquals(listOf("2021/a.jpg"), r.pending["A"])
+        assertEquals(listOf("A"), failed)
+        assertFalse(r.canDeleteParts)
     }
 }

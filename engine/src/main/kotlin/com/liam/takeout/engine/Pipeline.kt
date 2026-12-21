@@ -1,6 +1,7 @@
 package com.liam.takeout.engine
 
 import java.io.File
+import java.io.InputStream
 import java.security.MessageDigest
 
 data class PipelineResult(val sent: Int, val pending: Map<String, List<String>>, val canDeleteParts: Boolean)
@@ -22,6 +23,7 @@ fun runPipeline(
     onProgress: (Int) -> Unit = {},
     onPartConsumed: (File) -> Unit = {},
     onDestFailed: (String) -> Unit = {},
+    openPart: (File) -> InputStream = { it.inputStream() },
 ): PipelineResult {
     tmpDir.mkdirs()
     val failed = LinkedHashSet<String>()
@@ -36,18 +38,18 @@ fun runPipeline(
         var anySent = false
         for (dest in destinations) {
             if (dest.name in failed) { pending.getOrPut(dest.name) { mutableListOf() } += relBase; continue }
-            var candidate = relBase
-            var already = false
-            var n = 0
-            while (true) {
-                candidate = if (n == 0) relBase else withSuffix(relBase, n)
-                val ours = store.sentHash(dest.name, candidate)
-                if (ours == sha) { already = true; break }
-                if (ours == null && !dest.exists(candidate)) break
-                n++
-            }
-            if (already) continue
             try {
+                var candidate: String
+                var already = false
+                var n = 0
+                while (true) {
+                    candidate = if (n == 0) relBase else withSuffix(relBase, n)
+                    val ours = store.sentHash(dest.name, candidate)
+                    if (ours == sha) { already = true; break }
+                    if (ours == null && !dest.exists(candidate)) break
+                    n++
+                }
+                if (already) continue
                 file.inputStream().use { dest.send(candidate, it, file.length()) }
                 store.recordSent(dest.name, candidate, sha)
                 anySent = true
@@ -64,7 +66,7 @@ fun runPipeline(
     val pairer = Pairer()
     val buffered = LinkedHashMap<String, File>()
 
-    readParts(parts, { if (failed.isEmpty()) onPartConsumed(it) }) { path, _, stream ->
+    readParts(parts, { if (failed.isEmpty()) onPartConsumed(it) }, openPart) { path, _, stream ->
         when {
             // A destination failed: drain only (reader requires it), stage nothing -> bounded peak storage.
             failed.isNotEmpty() -> stream.copyTo(java.io.OutputStream.nullOutputStream())
