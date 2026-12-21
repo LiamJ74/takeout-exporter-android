@@ -17,3 +17,8 @@ dependencies {
 }
 
 tasks.test { useJUnitPlatform() }
+
+tasks.register<JavaExec>("run") {
+    mainClass.set("com.liam.takeout.engine.MainKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}
