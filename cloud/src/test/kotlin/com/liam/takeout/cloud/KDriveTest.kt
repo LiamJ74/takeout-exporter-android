@@ -22,6 +22,7 @@ class KDriveTest {
                 ex.requestBody.readBytes(), ex.requestHeaders.getFirst("Authorization"))
             synchronized(log) { log += r }
             val (code, body) = handler(r)
+            if (code < 0) { ex.close(); return@createContext }   // coupe la connexion sans réponse
             val b = body.toByteArray()
             ex.sendResponseHeaders(code, b.size.toLong())
             ex.responseBody.use { it.write(b) }
@@ -31,8 +32,8 @@ class KDriveTest {
 
     @AfterTest fun stop() = server.stop(0)
 
-    private fun backend(chunk: Long = 1000) = KDriveBackend("42", " tok ",
-        KDriveOptions(api = "http://127.0.0.1:${server.address.port}", chunkSize = chunk, retryDelaysMs = emptyList()))
+    private fun backend(chunk: Long = 1000, retry: List<Long> = emptyList()) = KDriveBackend("42", " tok ",
+        KDriveOptions(api = "http://127.0.0.1:${server.address.port}", chunkSize = chunk, retryDelaysMs = retry))
 
     private fun file(n: Int) = File.createTempFile("kdrive", ".bin").apply {
         deleteOnExit(); writeBytes(ByteArray(n) { (it % 251).toByte() })
@@ -88,5 +89,37 @@ class KDriveTest {
         handler = { 401 to """{"result":"error","error":{"code":"unauthorized"}}""" }
         val e = assertFailsWith<CloudException> { backend().uploadId(file(10), "x") {} }
         assertEquals(Reason.AUTH, e.reason)
+    }
+
+    private fun sessionHandler(failFirstChunk: Boolean): (Req) -> Pair<Int, String> {
+        var failed = false
+        return { r ->
+            when {
+                r.path.endsWith("/start") -> 200 to """{"result":"success","data":{"token":"T${log.count { it.path.endsWith("/start") }}"}}"""
+                r.path.endsWith("/finish") -> 200 to """{"result":"success","data":{"file":{"id":9}}}"""
+                failFirstChunk && !failed -> { failed = true; 404 to """{"error":{"code":"session_not_found"}}""" }
+                !failFirstChunk -> 404 to """{"error":{"code":"session_not_found"}}"""
+                else -> 200 to """{"result":"success","data":true}"""
+            }
+        }
+    }
+
+    @Test fun expiredSessionRestartsOnce() {
+        handler = sessionHandler(failFirstChunk = true)
+        assertEquals("9", backend(100).uploadId(file(150), "x.bin") {})
+        assertEquals(2, log.count { it.path.endsWith("/start") })
+    }
+
+    @Test fun persistentExpiredSessionFailsAfterTwoStarts() {
+        handler = sessionHandler(failFirstChunk = false)
+        assertFailsWith<CloudException> { backend(100).uploadId(file(150), "x.bin") {} }
+        assertEquals(2, log.count { it.path.endsWith("/start") })
+    }
+
+    @Test fun networkErrorIsRetried() {
+        var n = 0
+        handler = { if (n++ == 0) -1 to "" else 200 to """{"result":"success","data":{"id":3}}""" }
+        assertEquals("3", backend(retry = listOf(1)).uploadId(file(50), "y") {})
+        assertEquals(2, log.size)
     }
 }
