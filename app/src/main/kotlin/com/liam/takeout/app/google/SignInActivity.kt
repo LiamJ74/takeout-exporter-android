@@ -1,0 +1,34 @@
+package com.liam.takeout.app.google
+
+import android.annotation.SuppressLint
+import android.app.Activity
+import android.graphics.Bitmap
+import android.os.Bundle
+import android.webkit.CookieManager
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+
+/** Hosts Google's own sign-in page. No JS injected, no field reading; only the cookie jar is checked. */
+class SignInActivity : ComponentActivity() {
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val web = WebView(this)
+        web.settings.javaScriptEnabled = true // required by Google's sign-in page itself
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageStarted(view: WebView, url: String?, favicon: Bitmap?) = check()
+            override fun onPageFinished(view: WebView, url: String?) = check()
+        }
+        setContentView(web)
+        web.loadUrl("https://takeout.google.com/")
+    }
+
+    private fun check() {
+        val c = CookieManager.getInstance().getCookie("https://takeout.google.com").orEmpty()
+        if (c.contains("SID=") || c.contains("__Secure-1PSID")) {
+            setResult(Activity.RESULT_OK)
+            finish()
+        }
+    }
+}
