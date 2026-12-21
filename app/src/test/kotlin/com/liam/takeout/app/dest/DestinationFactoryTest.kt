@@ -39,7 +39,7 @@ class DestinationFactoryTest {
 
     @Test fun s3BuildsCloudDestinationWithSecretFromStore() {
         var seen: Pair<Storage, String>? = null
-        val d = buildDestination(ctx, s3, FakeSecrets(mapOf("d1" to secret)), File("."),
+        val d = buildDestination(ctx, s3, FakeSecrets(mapOf("d1" to secret)), File("."), { _, _ -> },
             makeBackend = { st, sec, _ -> seen = st to sec; FakeBackend() })
         assertIs<CloudDestination>(d)
         assertEquals(secret, seen!!.second)
@@ -50,7 +50,7 @@ class DestinationFactoryTest {
 
     @Test fun missingSecretIsEmptyAndKdriveCarriesDriveId() {
         var seen: Pair<Storage, String>? = null
-        buildDestination(ctx, DestConfig("k", DestKind.KDRIVE, "kd", driveId = "123"), FakeSecrets(emptyMap()), File("."),
+        buildDestination(ctx, DestConfig("k", DestKind.KDRIVE, "kd", driveId = "123"), FakeSecrets(emptyMap()), File("."), { _, _ -> },
             makeBackend = { st, sec, _ -> seen = st to sec; FakeBackend() })
         assertEquals("", seen!!.second)
         assertEquals(Kind.KDRIVE, seen!!.first.kind)
@@ -70,7 +70,7 @@ class DestinationFactoryTest {
     @Test fun localBuildsSafDestination() {
         val cfg = DestConfig("l", DestKind.LOCAL, "loc",
             treeUri = "content://com.android.externalstorage.documents/tree/primary%3APhotos")
-        assertIs<SafDestination>(buildDestination(ctx, cfg, FakeSecrets(emptyMap()), File(".")))
+        assertIs<SafDestination>(buildDestination(ctx, cfg, FakeSecrets(emptyMap()), File("."), { _, _ -> }))
     }
 
     @Test fun authFailureMapsToReasonKeyWithoutSecret() {

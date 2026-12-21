@@ -44,16 +44,17 @@ fun buildDestination(
     cfg: DestConfig,
     secrets: Secrets,
     tmpDir: File,
-    onHostKeyLearned: (destId: String, fingerprint: String) -> Unit = { _, _ -> },
+    onHostKeyLearned: (destId: String, fingerprint: String) -> Unit,
     makeBackend: (Storage, String, (String) -> Unit) -> Backend = { s, sec, h -> backend(s, sec, h) },
 ): Destination {
     if (cfg.kind == DestKind.LOCAL) return SafDestination(DocumentTreeWriter(context, Uri.parse(cfg.treeUri)), cfg.label)
     val storage = storageFor(cfg)
     val secret = secrets.get(cfg.id) ?: ""
-    // TOFU: with cfg.hostKey set, a changed key is rejected; when null the first key is accepted and
-    // reported via onHostKeyLearned. Persisting it back onto the DestConfig is NOT done here: that is wired
-    // at Task 9 / bring-up. SFTP/SCP must not be offered as a normal UI option until that persistence
-    // and on-device verification are done.
+    // WARNING: no host-key verification yet. Until Task 9 persists the learned fingerprint back into
+    // cfg.hostKey, cfg.hostKey is null on every build, so the SSH backend ACCEPTS ANY host key on EVERY
+    // connect and a changed key is NOT detected. Real TOFU (reject-on-change) only takes effect once the
+    // learned fingerprint is persisted and reloaded into cfg.hostKey. SFTP/SCP must not be offered in
+    // the UI until then.
     return CloudDestination(cfg.label, makeBackend(storage, secret) { fp -> onHostKeyLearned(cfg.id, fp) }, storage, tmpDir)
 }
 
