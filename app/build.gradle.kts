@@ -48,6 +48,8 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation(kotlin("test"))
     testImplementation(kotlin("test"))
+    testImplementation("org.apache.commons:commons-compress:1.27.1")
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
     testImplementation("org.robolectric:robolectric:4.14.1")
     testImplementation("androidx.test:core:1.6.1")
     testImplementation("org.junit.vintage:junit-vintage-engine:5.11.3")
