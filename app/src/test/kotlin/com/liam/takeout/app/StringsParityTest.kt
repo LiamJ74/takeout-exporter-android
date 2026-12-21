@@ -11,10 +11,13 @@ class StringsParityTest {
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder()
             .parse(File("src/main/res/$dir/strings.xml"))
         val nodes = doc.getElementsByTagName("string")
-        return (0 until nodes.length).associate {
+        val pairs = (0 until nodes.length).map {
             val n = nodes.item(it)
             n.attributes.getNamedItem("name").nodeValue to n.textContent
         }
+        val names = pairs.map { it.first }
+        assertEquals(names.toSet().size, names.size, "duplicate name in $dir/strings.xml")
+        return pairs.toMap()
     }
 
     @Test
