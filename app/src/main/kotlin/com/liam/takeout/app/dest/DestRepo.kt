@@ -34,3 +34,6 @@ class DestRepo(context: Context, private val secrets: SecretStore) {
         if (!hostKeys.contains(id)) hostKeys.edit().putString(id, fingerprint).apply()
     }
 }
+
+/** The repo's current copy (with the freshly pinned hostKey); a stale UI copy would build the backend with hostKey=null = accept-any. */
+fun freshConfig(current: List<DestConfig>, cfg: DestConfig): DestConfig = current.find { it.id == cfg.id } ?: cfg

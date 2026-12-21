@@ -67,6 +67,12 @@ class AppViewModel(
         }
     }
 
+    /** Replays the service's last state only if still in flight; a terminal one (Done/Failed) must not pin later launches. */
+    fun restore(last: TransferState?) = when (last) {
+        is TransferState.Running, TransferState.PausedWifi, TransferState.PausedAuth, is TransferState.NeedsAttention -> onTransfer(last)
+        else -> refresh()
+    }
+
     private fun map(a: ExportAction): UiState = when (a) {
         ExportAction.CreateNew -> UiState.Preparing(created = false)
         ExportAction.Preparing -> UiState.Preparing(created = true)

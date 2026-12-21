@@ -15,6 +15,7 @@ import com.liam.takeout.app.dest.DestConfig
 import com.liam.takeout.app.dest.DestRepo
 import com.liam.takeout.app.dest.TestResult
 import com.liam.takeout.app.dest.buildDestination
+import com.liam.takeout.app.dest.freshConfig
 import com.liam.takeout.app.dest.test
 import com.liam.takeout.app.google.TakeoutClient
 import com.liam.takeout.app.google.UrlConnectionTransport
@@ -61,6 +62,7 @@ object Graph {
 
     fun init(context: Context) {
         app = context.applicationContext
+        TransferHost.observer = { last = it; vm.onTransfer(it) }
         TransferHost.engineFactory = { ctx, onState ->
             val urls = client.partUrls()
             TransferEngine(
@@ -73,7 +75,7 @@ object Graph {
                 tmpDir = tmp,
                 saveState = { db.campaignDao().save(it.toEntity()) },
                 signal = { if (unmetered()) null else PauseReason.WIFI }, // Wi-Fi only
-                onState = { last = it; vm.onTransfer(it); onState(it) },
+                onState = onState,
             )
         }
     }
@@ -81,7 +83,7 @@ object Graph {
     /** Last state seen by the service, replayed when the UI comes back. */
     @Volatile var last: TransferState? = null
 
-    fun testDest(cfg: DestConfig): TestResult = test(buildDestination(app, cfg, secrets, tmp, dests::learnHostKey))
+    fun testDest(cfg: DestConfig): TestResult = test(buildDestination(app, freshConfig(dests.load(), cfg), secrets, tmp, dests::learnHostKey))
 
     private fun unmetered(): Boolean {
         val cm = app.getSystemService(ConnectivityManager::class.java)

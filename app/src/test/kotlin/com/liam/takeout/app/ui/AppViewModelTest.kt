@@ -93,4 +93,13 @@ class AppViewModelTest {
         // Txt is the only text channel: every enum entry maps to a resource key, never a literal.
         assertTrue(Txt.entries.all { it.key.matches(Regex("[a-z_]+")) })
     }
+
+    @Test fun restoreReplaysOnlyNonTerminalStates() {
+        val v = vm(); v.restore(TransferState.Running(3)); assertEquals(UiState.Transferring(3), v.ui)
+        v.restore(TransferState.NeedsAttention(mapOf("nas" to emptyList()))); assertEquals(UiState.NeedsAttention(listOf("nas")), v.ui)
+        action = { ExportAction.Ready("j") }
+        v.restore(TransferState.Done(5)); assertEquals(UiState.Ready, v.ui)   // terminal: refreshed, not pinned
+        v.restore(TransferState.Failed("x")); assertEquals(UiState.Ready, v.ui)
+        v.restore(null); assertEquals(UiState.Ready, v.ui)
+    }
 }

@@ -28,7 +28,7 @@ fun AppNav(vm: AppViewModel, width: WindowWidthSizeClass) {
     val ctx = LocalContext.current
     var ui by remember { mutableStateOf(vm.ui) }
     DisposableEffect(vm) { vm.listener = { ui = it }; ui = vm.ui; onDispose { vm.listener = null } }
-    LaunchedEffect(Unit) { Graph.last?.let(vm::onTransfer) ?: vm.refresh() }
+    LaunchedEffect(Unit) { vm.restore(Graph.last) }
 
     var dests by remember { mutableStateOf(Graph.dests.load()) }
     val results = remember { mutableStateMapOf<String, TestResult>() }
