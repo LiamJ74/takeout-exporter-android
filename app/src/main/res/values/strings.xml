@@ -50,6 +50,8 @@
     <string name="home_space_saved">Espace économisé</string>
     <string name="home_never">Aucun pour l\'instant</string>
     <string name="home_photos_moved">%1$d photos déplacées</string>
+    <string name="home_connect_sub">Connectez votre compte pour commencer.</string>
+    <string name="home_see">Voir le détail</string>
     <string name="net_label_not_roaming">(hors itinérance)</string>
     <string name="transfer_title">Transfert en cours</string>
     <string name="transfer_progress">%1$d photos transférées</string>

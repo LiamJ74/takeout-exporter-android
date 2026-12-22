@@ -50,6 +50,8 @@
     <string name="home_space_saved">Space saved</string>
     <string name="home_never">None yet</string>
     <string name="home_photos_moved">%1$d photos moved</string>
+    <string name="home_connect_sub">Connect your account to get started.</string>
+    <string name="home_see">View details</string>
     <string name="net_label_not_roaming">(no roaming)</string>
     <string name="transfer_title">Transfer in progress</string>
     <string name="transfer_progress">%1$d photos transferred</string>
