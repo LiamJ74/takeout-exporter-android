@@ -1,13 +1,18 @@
 package com.liam.takeout.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.liam.takeout.app.R
@@ -29,7 +34,10 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
             Spacer(Modifier.height(18.dp))
             AppCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconTile(P.IndigoTint, size = 52.dp, corner = 15.dp) { ExportArrowIcon(26.dp, P.Indigo) }
+                    // The export comes from Google Photos — its logo labels the source (see disclaimer below).
+                    Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)), Alignment.Center) {
+                        Image(painterResource(R.drawable.logo_google_photos), contentDescription = null, modifier = Modifier.fillMaxSize().padding(9.dp))
+                    }
                     Column {
                         Text(sizeText(bytes), fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = P.Ink)
                         if (parts > 0) Text(stringResource(R.string.ready_stat_files, parts), color = P.Muted, fontSize = 13.sp)
@@ -49,6 +57,11 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
         InfoNote(stringResource(R.string.ready_wifi_note, networkLabel()))
         Spacer(Modifier.height(14.dp))
         PrimaryButton(stringResource(R.string.ready_cta), onTransferAll)
+        Spacer(Modifier.height(10.dp))
+        Text(
+            stringResource(R.string.google_disclaimer), color = P.Fainter, fontSize = 10.5.sp, lineHeight = 14.sp,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 

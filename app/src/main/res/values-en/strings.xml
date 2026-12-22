@@ -41,6 +41,7 @@
     <string name="export_size_gb">%1$d GB</string>
     <string name="export_size_mb">%1$d MB</string>
     <string name="ready_stat_files">%1$d files to transfer</string>
+    <string name="google_disclaimer">Independent app, not affiliated with or endorsed by Google. \"Google Photos\" is a trademark of Google LLC.</string>
     <string name="net_label_not_roaming">(no roaming)</string>
     <string name="transfer_title">Transfer in progress</string>
     <string name="transfer_progress">%1$d photos transferred</string>
