@@ -60,8 +60,16 @@ fun buildDestination(
 data class TestResult(val ok: Boolean, val reasonKey: String? = null)
 
 /** Any answer from exists() (true or false) means reachable and authenticated. */
-fun test(dest: Destination): TestResult = try {
-    dest.exists("__te_probe__/.keep"); TestResult(true)
+fun test(dest: Destination): TestResult = testBuilt { dest }
+
+/**
+ * Builds the destination then probes it, turning EVERY failure into a result.
+ * Construction itself can throw (e.g. KDriveBackend rejects a non-numeric drive id with
+ * CloudException(BAD_CONFIG)); running this on a worker thread without catching that would
+ * kill the thread and crash the app. Never throws.
+ */
+fun testBuilt(build: () -> Destination): TestResult = try {
+    build().exists("__te_probe__/.keep"); TestResult(true)
 } catch (e: CloudException) {
     TestResult(false, "destinations_test_reason_" + e.reason.name.lowercase())
 } catch (e: Exception) {
