@@ -11,6 +11,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.Dp
@@ -122,15 +123,49 @@ fun BackIcon(size: Dp = 20.dp, color: Color = P.Ink, flip: Boolean = false) = Gl
     sp(if (flip) "M9 5l7 7-7 7" else "M15 5l-7 7 7 7", color, 1.9f)
 }
 
-/** Settings glyph: three slider tracks with knobs — reads cleaner than a cog at 22dp.
- *  Knobs are punched out with [P.Bg] (the top bar it sits on) so the rail shows through the ring. */
+/** Settings cog: a filled gear — 8 teeth around a disc with a punched-out hub ([P.Bg], the bar behind it). */
 @Composable
 fun GearIcon(size: Dp = 22.dp, color: Color = P.Ink) = Glyph(size) {
-    val w = 1.8f
-    sp("M4 7.5h16", color, w)
-    sp("M4 12h16", color, w)
-    sp("M4 16.5h16", color, w)
-    for ((x, y) in listOf(14f to 7.5f, 8f to 12f, 16f to 16.5f)) {
-        fc(x, y, 2.9f, P.Bg); sc(x, y, 2.9f, color, w)
-    }
+    val c = Offset(12f, 12f)
+    repeat(8) { i -> rotate(i * 45f, c) { drawRoundRect(color, Offset(10.5f, 1.8f), Size(3f, 4.8f), CornerRadius(1.1f)) } }
+    fc(12f, 12f, 6.4f, color)
+    fc(12f, 12f, 3.0f, P.Bg)
+}
+
+/* Brand-ish destination marks: simplified vector glyphs in each service's colour (not pixel logos). */
+
+/** kDrive / cloud storage: a droplet. */
+@Composable
+fun DropIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
+    fp("M12 3c3.5 4.5 5.5 7.6 5.5 10.2a5.5 5.5 0 11-11 0C6.5 10.6 8.5 7.5 12 3z", color)
+}
+
+/** S3 / Backblaze object storage: a storage bucket. */
+@Composable
+fun BucketIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
+    sp("M5 7l1.4 12.1a1.5 1.5 0 001.5 1.4h8.2a1.5 1.5 0 001.5-1.4L19 7", color, 1.7f)
+    sp("M5 7c0-1.4 3.1-2.5 7-2.5S19 5.6 19 7s-3.1 2.5-7 2.5S5 8.4 5 7z", color, 1.7f)
+}
+
+/** WebDAV: a globe (the web). */
+@Composable
+fun GlobeIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
+    sc(12f, 12f, 9f, color, 1.7f)
+    sp("M3 12h18", color, 1.7f)
+    sp("M12 3c3 2.6 3 15.4 0 18M12 3c-3 2.6-3 15.4 0 18", color, 1.7f)
+}
+
+/** FTP: up/down transfer arrows. */
+@Composable
+fun TransferArrowsIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
+    sp("M8.5 20V5m0 0L5 8.5M8.5 5L12 8.5", color, 1.7f)
+    sp("M15.5 4v15m0 0L19 15.5M15.5 19L12 15.5", color, 1.7f)
+}
+
+/** SFTP / SCP: a padlock (SSH-secured transfer). */
+@Composable
+fun LockIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
+    sr(5.5f, 10.5f, 13f, 9.5f, 2.5f, color, 1.7f)
+    sp("M8 10.5V8a4 4 0 018 0v2.5", color, 1.7f)
+    fc(12f, 15f, 1.3f, color)
 }
