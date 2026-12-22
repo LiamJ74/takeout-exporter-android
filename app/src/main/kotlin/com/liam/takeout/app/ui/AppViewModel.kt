@@ -48,7 +48,15 @@ class AppViewModel(
     }
 
     fun createExport() = async {
-        ui = guarded { if (create()) UiState.Preparing(created = true) else UiState.Failed(Txt.ERROR_GENERIC) }
+        ui = guarded {
+            // Re-check first: the user may already have an export (made here or on Google Takeout directly).
+            // Only POST a new one when none is live — never duplicate an existing export.
+            when (val a = action()) {
+                is ExportAction.Ready, ExportAction.Preparing -> map(a)
+                ExportAction.CreateNew ->
+                    if (create()) UiState.Preparing(created = true) else UiState.Failed(Txt.ERROR_GENERIC)
+            }
+        }
     }
 
     fun recreate() = createExport()

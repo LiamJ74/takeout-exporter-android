@@ -30,6 +30,23 @@ class AppViewModelTest {
         assertEquals(UiState.Preparing(created = true), v.ui)
     }
 
+    @Test fun createExportSkipsCreationWhenAnExportIsAlreadyAvailable() {
+        // The user may have made an export themselves: re-check before creating, never duplicate it.
+        action = { ExportAction.Ready("existing") }
+        val v = vm()
+        v.createExport()
+        assertEquals(0, created)
+        assertEquals(UiState.Ready, v.ui)
+    }
+
+    @Test fun createExportSkipsCreationWhenOneIsAlreadyInProgress() {
+        action = { ExportAction.Preparing }
+        val v = vm()
+        v.createExport()
+        assertEquals(0, created)
+        assertEquals(UiState.Preparing(created = true), v.ui)
+    }
+
     @Test fun preparingIsPreparing() {
         assertEquals(UiState.Preparing(created = true), vm().apply { refresh() }.ui)
     }
