@@ -32,7 +32,6 @@
     <string name="done_summary">%1$d photos transferred to %2$d destination(s). Nothing was deleted.</string>
     <string name="notif_channel_transfer">Transfer</string>
     <string name="notif_ready">Your export is ready</string>
-    <string name="guidance_format">Choose the .tgz format and 2 GB parts.</string>
     <string name="destinations_test_reason_auth">Credentials rejected</string>
     <string name="destinations_test_reason_denied">Access denied</string>
     <string name="destinations_test_reason_not_found">Not found</string>

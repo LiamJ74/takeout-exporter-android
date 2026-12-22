@@ -32,7 +32,6 @@
     <string name="done_summary">%1$d photos transférées vers %2$d destination(s). Rien n\'a été supprimé.</string>
     <string name="notif_channel_transfer">Transfert</string>
     <string name="notif_ready">Votre export est prêt</string>
-    <string name="guidance_format">Choisissez le format .tgz et des parts de 2 Go.</string>
     <string name="destinations_test_reason_auth">Identifiants refusés</string>
     <string name="destinations_test_reason_denied">Accès refusé</string>
     <string name="destinations_test_reason_not_found">Introuvable</string>
