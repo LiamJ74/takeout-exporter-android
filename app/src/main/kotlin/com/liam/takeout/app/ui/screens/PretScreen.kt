@@ -42,7 +42,7 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
         SectionLabel(stringResource(R.string.ready_section))
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            dests.forEach { DestRow(it.label, it.kind) }
+            dests.forEach { DestRow(it.label, it.kind, it.endpoint) }
         }
 
         Spacer(Modifier.weight(1f))

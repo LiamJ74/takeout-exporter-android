@@ -36,7 +36,7 @@ fun TermineScreen(sent: Int, destinations: Int, dests: List<DestConfig>, onDone:
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            dests.forEach { DestRow(it.label, it.kind, trailing = { Text("$sent ✓", color = P.Green, fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }) }
+            dests.forEach { DestRow(it.label, it.kind, it.endpoint, trailing = { Text("$sent ✓", color = P.Green, fontWeight = FontWeight.SemiBold, fontSize = 13.sp) }) }
         }
         Spacer(Modifier.height(16.dp))
 

@@ -116,7 +116,7 @@ fun DestinationsScreen(
 @Composable
 private fun DestCard(d: DestConfig, result: TestResult?, onTest: (DestConfig) -> Unit, onDelete: (DestConfig) -> Unit) = AppCard(Modifier.fillMaxWidth()) {
     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        kindIcon(d.kind, tile = 44.dp, corner = 12.dp, glyph = 24.dp)
+        kindIcon(d.kind, d.endpoint, tile = 44.dp, corner = 12.dp, glyph = 24.dp)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(d.label, fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp, color = P.Ink)
             when {

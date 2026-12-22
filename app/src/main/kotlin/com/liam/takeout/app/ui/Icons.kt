@@ -132,20 +132,7 @@ fun GearIcon(size: Dp = 22.dp, color: Color = P.Ink) = Glyph(size) {
     fc(12f, 12f, 3.0f, P.Bg)
 }
 
-/* Brand-ish destination marks: simplified vector glyphs in each service's colour (not pixel logos). */
-
-/** kDrive / cloud storage: a droplet. */
-@Composable
-fun DropIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
-    fp("M12 3c3.5 4.5 5.5 7.6 5.5 10.2a5.5 5.5 0 11-11 0C6.5 10.6 8.5 7.5 12 3z", color)
-}
-
-/** S3 / Backblaze object storage: a storage bucket. */
-@Composable
-fun BucketIcon(size: Dp = 20.dp, color: Color) = Glyph(size) {
-    sp("M5 7l1.4 12.1a1.5 1.5 0 001.5 1.4h8.2a1.5 1.5 0 001.5-1.4L19 7", color, 1.7f)
-    sp("M5 7c0-1.4 3.1-2.5 7-2.5S19 5.6 19 7s-3.1 2.5-7 2.5S5 8.4 5 7z", color, 1.7f)
-}
+/* Vector marks for the protocol kinds that have no real brand logo, in each service's colour. */
 
 /** WebDAV: a globe (the web). */
 @Composable
