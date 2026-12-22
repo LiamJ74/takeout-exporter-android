@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -41,18 +43,27 @@ fun Screen(
     padding: PaddingValues = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 28.dp),
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     content: @Composable ColumnScope.() -> Unit,
-) = Box(Modifier.fillMaxSize().background(P.Bg)) {
+) = Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to P.Wash, 0.42f to P.Bg))) {
     Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = horizontalAlignment, content = content)
 }
 
+/** The signature accent gradient, derived from the active theme's accent. Reused on CTAs and hero numbers. */
+val accentBrush: Brush @Composable get() = Brush.horizontalGradient(listOf(P.Grad1, P.Grad2))
+
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val fill = if (enabled) accentBrush else SolidColor(P.Dashed)
     Button(
         onClick, modifier.fillMaxWidth().height(54.dp), enabled = enabled,
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = P.Indigo, contentColor = P.Card, disabledContainerColor = P.Dashed),
+        shape = RoundedCornerShape(16.dp), contentPadding = PaddingValues(),
+        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, contentColor = P.Card, disabledContainerColor = Color.Transparent, disabledContentColor = P.Fainter),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp),
-    ) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
+    ) {
+        Box(Modifier.fillMaxSize().background(fill), contentAlignment = Alignment.Center) {
+            Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
+        }
+    }
+}
 
 @Composable
 fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
@@ -102,14 +113,15 @@ fun ProgressRing(size: Dp, fraction: Float?, stroke: Dp = 13.dp, modifier: Modif
     val rot by rememberInfiniteTransition("ring").animateFloat(
         0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "rot",
     )
+    val sweep = Brush.sweepGradient(listOf(P.Grad1, P.Grad2, P.Grad1))
     Box(modifier.size(size), Alignment.Center) {
         Canvas(Modifier.fillMaxSize()) {
             val sw = stroke.toPx()
             val d = this.size.minDimension - sw
             val tl = Offset(sw / 2, sw / 2); val sz = Size(d, d)
             drawArc(P.Track, 0f, 360f, false, tl, sz, style = Stroke(sw))
-            if (fraction != null) drawArc(P.Indigo, -90f, fraction.coerceIn(0f, 1f) * 360f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
-            else drawArc(P.Indigo, -90f + rot, 90f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+            if (fraction != null) drawArc(sweep, -90f, fraction.coerceIn(0f, 1f) * 360f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+            else drawArc(sweep, -90f + rot, 90f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
         }
         center()
     }

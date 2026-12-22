@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -39,7 +40,7 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
                         Image(painterResource(R.drawable.logo_google_photos), contentDescription = null, modifier = Modifier.fillMaxSize().padding(9.dp))
                     }
                     Column {
-                        Text(sizeText(bytes), fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp, color = P.Ink)
+                        Text(sizeText(bytes), style = TextStyle(brush = accentBrush, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp))
                         if (parts > 0) Text(stringResource(R.string.ready_stat_files, parts), color = P.Muted, fontSize = 13.sp)
                     }
                 }
