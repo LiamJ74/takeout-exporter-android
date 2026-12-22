@@ -28,8 +28,12 @@ private class FakeHttp : HttpTransport {
 
 class TakeoutClientTest {
     private val job = "1a2b3c4d-5e6f-7890-abcd-ef1234567890"
-    private fun manage(state: String) =
-        """<a href="https://takeout.google.com/manage/archive/$job?j=x&hl=en" class="row"><div class="mMsbvc">Photos</div><div>$state</div></a>"""
+    /** Minimal ds:1 manage blob (the real format) with one Photos archive. */
+    private fun manage(completed: Boolean): String {
+        val files = if (completed) """[["takeout-1.tgz",1],["takeout-2.tgz",2]]""" else "null"
+        val entry = """[null,["ac.t.ta","$job","d","d","d",null,900,[["photos","Google Photos","i"]],$files,100,null,0,null,null,[],null,null,null,5,null,null,0]]"""
+        return """<script>AF_initDataCallback({key: 'ds:1', hash: '1', data:[[$entry]], sideChannel: {}});</script>"""
+    }
     private val archive = (0..2).joinToString("") {
         """<a href="https://takeout.google.com/takeout/download?j=$job&i=$it&user=123456789">Download</a>"""
     }
@@ -37,7 +41,7 @@ class TakeoutClientTest {
     private val client = TakeoutClient(fake) { CreateTokens("at1", "fsid1", "bl1") }
 
     @Test fun readyAction() {
-        fake.manage = manage("Completed")
+        fake.manage = manage(completed = true)
         assertEquals(ExportAction.Ready(job), client.currentAction())
         assertEquals(listOf("https://takeout.google.com/manage?hl=en"), fake.gets)
     }
@@ -48,7 +52,7 @@ class TakeoutClientTest {
     }
 
     @Test fun preparingAction() {
-        fake.manage = manage("In progress")
+        fake.manage = manage(completed = false)
         assertEquals(ExportAction.Preparing, client.currentAction())
     }
 
@@ -69,7 +73,7 @@ class TakeoutClientTest {
     }
 
     @Test fun partUrlsOrdered() {
-        fake.manage = manage("Completed"); fake.archive = archive
+        fake.manage = manage(completed = true); fake.archive = archive
         assertEquals(
             (0..2).map { "https://takeout.google.com/takeout/download?j=$job&user=123456789&i=$it" },
             client.partUrls(),
