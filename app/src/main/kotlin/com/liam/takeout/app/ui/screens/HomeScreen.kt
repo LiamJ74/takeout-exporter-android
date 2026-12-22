@@ -1,10 +1,12 @@
 package com.liam.takeout.app.ui.screens
 
+import android.text.format.DateUtils
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -21,10 +23,17 @@ import com.liam.takeout.app.dest.DestConfig
 import com.liam.takeout.app.ui.*
 import com.liam.takeout.app.ui.theme.Grotesk
 import com.liam.takeout.app.ui.theme.P
-import kotlin.math.roundToInt
 
+/**
+ * Home dashboard, shown when an export is ready: at-a-glance recap of the export, the configured
+ * destinations, the last transfer and the space moved off the phone, plus the primary "transfer all".
+ */
 @Composable
-fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: () -> Unit) {
+fun HomeScreen(
+    bytes: Long, parts: Int, dests: List<DestConfig>,
+    lastAt: Long, lastPhotos: Int, spaceSaved: Long,
+    onTransferAll: () -> Unit, onDestinations: () -> Unit,
+) {
     Screen {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             FilledCheckIcon(30.dp, P.Green)
@@ -35,11 +44,10 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
             Spacer(Modifier.height(18.dp))
             AppCard(Modifier.fillMaxWidth()) {
                 Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    // The export comes from Google Photos — its logo labels the source (see disclaimer below).
                     Box(Modifier.size(52.dp).clip(RoundedCornerShape(15.dp)), Alignment.Center) {
                         Image(painterResource(R.drawable.logo_google_photos), contentDescription = null, modifier = Modifier.fillMaxSize().padding(9.dp))
                     }
-                    Column {
+                    Column(Modifier.weight(1f)) {
                         Text(sizeText(bytes), style = TextStyle(brush = accentBrush, fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 26.sp))
                         if (parts > 0) Text(stringResource(R.string.ready_stat_files, parts), color = P.Muted, fontSize = 13.sp)
                     }
@@ -47,9 +55,20 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
             }
         }
 
-        Spacer(Modifier.height(24.dp))
-        SectionLabel(stringResource(R.string.ready_section))
         Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val last = if (lastAt > 0) DateUtils.getRelativeTimeSpanString(lastAt).toString() else stringResource(R.string.home_never)
+            StatTile(Modifier.weight(1f), stringResource(R.string.home_last_transfer), last)
+            val saved = if (spaceSaved > 0) sizeText(spaceSaved) else "—"
+            StatTile(Modifier.weight(1f), stringResource(R.string.home_space_saved), saved)
+        }
+
+        Spacer(Modifier.height(22.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            SectionLabel(stringResource(R.string.ready_section))
+            TextButton(onDestinations) { Text(stringResource(R.string.home_manage), color = P.Indigo, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
+        }
+        Spacer(Modifier.height(8.dp))
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             dests.forEach { DestRow(it.label, it.kind, it.endpoint) }
         }
@@ -66,10 +85,11 @@ fun PretScreen(dests: List<DestConfig>, bytes: Long, parts: Int, onTransferAll: 
     }
 }
 
-/** Google reports the export size in decimal bytes; show it the way Takeout does (Go/Mo, base 1000). */
+/** A labelled stat card ("Dernier transfert", "Espace économisé"). */
 @Composable
-private fun sizeText(bytes: Long): String {
-    val gb = bytes / 1_000_000_000.0
-    return if (gb >= 1) stringResource(R.string.export_size_gb, gb.roundToInt())
-    else stringResource(R.string.export_size_mb, (bytes / 1_000_000.0).roundToInt())
+private fun StatTile(modifier: Modifier, label: String, value: String) = AppCard(modifier) {
+    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        SectionLabel(label)
+        Text(value, fontFamily = Grotesk, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, color = P.Ink)
+    }
 }

@@ -45,6 +45,7 @@ object Graph {
     private val secrets by lazy { SecretStore(app) }
     val dests by lazy { DestRepo(app, secrets) }
     val settings by lazy { com.liam.takeout.app.ui.AppSettings(Prefs(app)) }
+    val history by lazy { com.liam.takeout.app.settings.History(app) }
     private val client by lazy {
         TakeoutClient(
             UrlConnectionTransport({ WebSettings.getDefaultUserAgent(app) }, { CookieManager.getInstance().getCookie(it) }),
@@ -65,7 +66,11 @@ object Graph {
 
     fun init(context: Context) {
         app = context.applicationContext
-        TransferHost.observer = { last = it; vm.onTransfer(it) }
+        TransferHost.observer = {
+            last = it
+            if (it is TransferState.Done) history.recordTransfer(it.sent, vm.exportBytes) // moved off the phone
+            vm.onTransfer(it)
+        }
         TransferHost.engineFactory = { ctx, onState ->
             val urls = client.partUrls()
             TransferEngine(

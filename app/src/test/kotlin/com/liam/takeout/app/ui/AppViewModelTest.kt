@@ -56,6 +56,11 @@ class AppViewModelTest {
         assertEquals(UiState.Ready(), vm().apply { refresh() }.ui)
     }
 
+    @Test fun exportBytesRememberedForHistory() {
+        action = { ExportAction.Ready("job", bytes = 907_000_000_000L, parts = 9) }
+        assertEquals(907_000_000_000L, vm().apply { refresh() }.exportBytes)
+    }
+
     @Test fun expiredSessionIsExpiredWithRecreate() {
         action = { throw IOException("HTTP 401 for x") }
         val v = vm().apply { refresh() }

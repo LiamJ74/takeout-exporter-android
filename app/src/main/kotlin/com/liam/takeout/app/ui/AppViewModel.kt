@@ -42,6 +42,10 @@ class AppViewModel(
     @Volatile var ui: UiState = UiState.SignedOut
         private set(v) { field = v; listener?.invoke(v) }
 
+    /** Size of the ready export, remembered so the history can record it once the transfer completes. */
+    @Volatile var exportBytes: Long = 0
+        private set
+
     fun refresh() {
         if (!isSignedIn()) { ui = UiState.SignedOut; return }
         if (destCount() == 0) { ui = UiState.NeedDestinations; return }
@@ -85,7 +89,7 @@ class AppViewModel(
     private fun map(a: ExportAction): UiState = when (a) {
         ExportAction.CreateNew -> UiState.Preparing(created = false)
         ExportAction.Preparing -> UiState.Preparing(created = true)
-        is ExportAction.Ready -> UiState.Ready(a.bytes, a.parts)
+        is ExportAction.Ready -> { exportBytes = a.bytes; UiState.Ready(a.bytes, a.parts) }
     }
 
     private fun guarded(f: () -> UiState): UiState = try { f() } catch (e: Exception) {

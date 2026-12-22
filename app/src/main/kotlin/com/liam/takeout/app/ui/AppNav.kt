@@ -62,7 +62,11 @@ fun AppNav(vm: AppViewModel, width: WindowWidthSizeClass) {
             UiState.SignedOut -> ConnexionScreen(doSignIn)
             UiState.NeedDestinations -> if (width == WindowWidthSizeClass.Compact) destPane(true) else CenterNote(stringResource(R.string.destinations_empty))
             is UiState.Preparing -> PreparationScreen(s.created, vm::createExport)
-            is UiState.Ready -> PretScreen(dests, s.bytes, s.parts, vm::transferAll)
+            is UiState.Ready -> HomeScreen(
+                s.bytes, s.parts, dests,
+                Graph.history.lastAt, Graph.history.lastPhotos, Graph.history.spaceSavedBytes,
+                onTransferAll = vm::transferAll, onDestinations = { showDests = true },
+            )
             is UiState.Finished -> TermineScreen(s.sent, s.destinations, dests, vm::refresh)
             else -> TransfertScreen(s, doSignIn, vm::recreate, vm::resume, vm::refresh)
         }

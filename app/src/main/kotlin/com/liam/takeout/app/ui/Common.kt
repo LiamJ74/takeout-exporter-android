@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -28,6 +29,14 @@ import androidx.compose.ui.unit.sp
 import com.liam.takeout.app.R
 import com.liam.takeout.app.ui.theme.Inter
 import com.liam.takeout.app.ui.theme.P
+
+/** Export size the way Google Takeout shows it (Go/Mo, base 1000). */
+@Composable
+fun sizeText(bytes: Long): String {
+    val gb = bytes / 1_000_000_000.0
+    return if (gb >= 1) stringResource(R.string.export_size_gb, Math.round(gb).toInt())
+    else stringResource(R.string.export_size_mb, Math.round(bytes / 1_000_000.0).toInt())
+}
 
 /** Resolves a string-resource key (Txt / TestResult.reasonKey) to its text. Unknown key -> generic error. */
 @Composable

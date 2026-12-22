@@ -42,6 +42,14 @@
     <string name="export_size_mb">%1$d MB</string>
     <string name="ready_stat_files">%1$d files to transfer</string>
     <string name="google_disclaimer">Independent app, not affiliated with or endorsed by Google. \"Google Photos\" is a trademark of Google LLC.</string>
+    <string name="home_title">Home</string>
+    <string name="home_status_ready">Ready to transfer</string>
+    <string name="home_destinations_count">%1$d destination(s) set up</string>
+    <string name="home_manage">Manage</string>
+    <string name="home_last_transfer">Last transfer</string>
+    <string name="home_space_saved">Space saved</string>
+    <string name="home_never">None yet</string>
+    <string name="home_photos_moved">%1$d photos moved</string>
     <string name="net_label_not_roaming">(no roaming)</string>
     <string name="transfer_title">Transfer in progress</string>
     <string name="transfer_progress">%1$d photos transferred</string>
