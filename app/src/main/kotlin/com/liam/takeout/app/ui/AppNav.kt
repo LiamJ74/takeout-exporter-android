@@ -60,13 +60,13 @@ fun AppNav(vm: AppViewModel, width: WindowWidthSizeClass) {
             UiState.SignedOut -> ConnexionScreen(doSignIn)
             UiState.NeedDestinations -> if (width == WindowWidthSizeClass.Compact) destPane(true) else CenterNote(stringResource(R.string.destinations_empty))
             is UiState.Preparing -> PreparationScreen(s.created, vm::createExport)
-            UiState.Ready -> PretScreen(vm::transferAll)
-            is UiState.Finished -> TermineScreen(s.sent, s.destinations)
+            UiState.Ready -> PretScreen(dests, vm::transferAll)
+            is UiState.Finished -> TermineScreen(s.sent, s.destinations, dests, vm::refresh)
             else -> TransfertScreen(s, doSignIn, vm::recreate, vm::resume, vm::refresh)
         }
     }
 
-    Surface(Modifier.fillMaxSize().safeDrawingPadding()) {
+    Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = com.liam.takeout.app.ui.theme.P.Bg) {
         if (width == WindowWidthSizeClass.Compact) {
             if (showDests) destPane(true)
             else Column {

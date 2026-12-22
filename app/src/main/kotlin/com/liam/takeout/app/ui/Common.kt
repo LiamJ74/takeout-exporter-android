@@ -1,13 +1,31 @@
 package com.liam.takeout.app.ui
 
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.liam.takeout.app.R
+import com.liam.takeout.app.ui.theme.Inter
+import com.liam.takeout.app.ui.theme.P
 
 /** Resolves a string-resource key (Txt / TestResult.reasonKey) to its text. Unknown key -> generic error. */
 @Composable
@@ -17,24 +35,87 @@ fun str(key: String?): String {
     return c.getString(if (id != 0) id else R.string.error_generic)
 }
 
-/** Shared step layout: title, optional body, content, optional primary CTA. */
+/** Page scaffold: warm background + a column with the standard gutter. */
 @Composable
-fun Step(
-    title: String,
-    body: String? = null,
-    cta: String? = null,
-    onCta: () -> Unit = {},
-    ctaEnabled: Boolean = true,
-    content: @Composable ColumnScope.() -> Unit = {},
-) {
-    Column(Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(title, style = MaterialTheme.typography.headlineSmall)
-        if (body != null) Text(body, style = MaterialTheme.typography.bodyLarge)
-        content()
-        Spacer(Modifier.weight(1f))
-        if (cta != null) Button(onCta, enabled = ctaEnabled, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) { Text(cta) }
+fun Screen(
+    padding: PaddingValues = PaddingValues(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 28.dp),
+    horizontalAlignment: Alignment.Horizontal = Alignment.Start,
+    content: @Composable ColumnScope.() -> Unit,
+) = Box(Modifier.fillMaxSize().background(P.Bg)) {
+    Column(Modifier.fillMaxSize().padding(padding), horizontalAlignment = horizontalAlignment, content = content)
+}
+
+@Composable
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) =
+    Button(
+        onClick, modifier.fillMaxWidth().height(54.dp), enabled = enabled,
+        shape = RoundedCornerShape(16.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = P.Indigo, contentColor = P.Card, disabledContainerColor = P.Dashed),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 8.dp, pressedElevation = 2.dp),
+    ) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 16.sp) }
+
+@Composable
+fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    OutlinedButton(
+        onClick, modifier.height(52.dp), shape = RoundedCornerShape(15.dp),
+        border = BorderStroke(1.dp, P.BtnBorder),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = P.Card, contentColor = P.BtnInk),
+    ) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+
+/** Tonal (indigo-tint) action — "Voir la fin", notification banner. */
+@Composable
+fun TonalButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    Button(
+        onClick, modifier.height(52.dp), shape = RoundedCornerShape(15.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = P.IndigoTint, contentColor = P.Indigo),
+        elevation = null,
+    ) { Text(text, fontWeight = FontWeight.SemiBold, fontSize = 15.sp) }
+
+/** White rounded card with the hairline border. Caller supplies its own inner padding/layout. */
+@Composable
+fun AppCard(modifier: Modifier = Modifier, radius: Dp = 18.dp, content: @Composable () -> Unit) =
+    Surface(modifier, shape = RoundedCornerShape(radius), color = P.Card, border = BorderStroke(1.dp, P.Border), content = content)
+
+/** Tinted rounded-square icon holder. */
+@Composable
+fun IconTile(bg: Color, modifier: Modifier = Modifier, size: Dp = 44.dp, corner: Dp = 12.dp, icon: @Composable () -> Unit) =
+    Box(modifier.size(size).clip(RoundedCornerShape(corner)).background(bg), Alignment.Center) { icon() }
+
+@Composable
+fun SectionLabel(text: String, modifier: Modifier = Modifier) =
+    Text(text.uppercase(), modifier, color = P.Faint, fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.4.sp)
+
+/** Centered caption, optionally with a leading glyph — the reassurance footers. */
+@Composable
+fun InfoNote(text: String, modifier: Modifier = Modifier, leading: @Composable (() -> Unit)? = null) =
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+        if (leading != null) { leading(); Spacer(Modifier.width(7.dp)) }
+        Text(text, color = P.Faint, fontSize = 12.5.sp, lineHeight = 17.sp, textAlign = TextAlign.Center)
+    }
+
+/**
+ * Circular progress. [fraction] null = indeterminate (a rotating arc); otherwise a determinate sweep.
+ * Honors reduced-motion: the indeterminate arc holds still when the user disabled animations.
+ */
+@Composable
+fun ProgressRing(size: Dp, fraction: Float?, stroke: Dp = 13.dp, modifier: Modifier = Modifier, center: @Composable BoxScope.() -> Unit = {}) {
+    val rot by rememberInfiniteTransition("ring").animateFloat(
+        0f, 360f, infiniteRepeatable(tween(1400, easing = LinearEasing)), label = "rot",
+    )
+    Box(modifier.size(size), Alignment.Center) {
+        Canvas(Modifier.fillMaxSize()) {
+            val sw = stroke.toPx()
+            val d = this.size.minDimension - sw
+            val tl = Offset(sw / 2, sw / 2); val sz = Size(d, d)
+            drawArc(P.Track, 0f, 360f, false, tl, sz, style = Stroke(sw))
+            if (fraction != null) drawArc(P.Indigo, -90f, fraction.coerceIn(0f, 1f) * 360f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+            else drawArc(P.Indigo, -90f + rot, 90f, false, tl, sz, style = Stroke(sw, cap = StrokeCap.Round))
+        }
+        center()
     }
 }
 
 @Composable
-fun CenterNote(text: String) = Box(Modifier.fillMaxSize().padding(24.dp), Alignment.Center) { Text(text) }
+fun CenterNote(text: String) = Box(Modifier.fillMaxSize().background(P.Bg).padding(24.dp), Alignment.Center) {
+    Text(text, color = P.Muted, textAlign = TextAlign.Center)
+}

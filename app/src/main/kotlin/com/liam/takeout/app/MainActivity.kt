@@ -4,10 +4,10 @@ import android.Manifest
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import com.liam.takeout.app.ui.AppNav
+import com.liam.takeout.app.ui.theme.TakeoutTheme
 
 object AppInfo { const val ID = "com.liam.takeout" }
 
@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0) // transfer progress notification
         setContent {
-            MaterialTheme { AppNav(Graph.vm, calculateWindowSizeClass(this).widthSizeClass) }
+            TakeoutTheme { AppNav(Graph.vm, calculateWindowSizeClass(this).widthSizeClass) }
         }
     }
 }
