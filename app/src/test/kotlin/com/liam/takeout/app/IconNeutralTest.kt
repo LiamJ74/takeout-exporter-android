@@ -5,6 +5,13 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
+/**
+ * The app must not present *itself* as Google: the launcher icon and label stay neutral.
+ * Policy exception (user-approved): the Google Photos logo may appear *inside* the app to label the
+ * data source being exported, paired with an "independent app, not affiliated with Google" disclaimer
+ * (string `google_disclaimer`, shown on the Ready screen). That logo is a bundled PNG under res/drawable,
+ * deliberately outside this test's XML-text scan.
+ */
 class IconNeutralTest {
     private val main = File("src/main")
 

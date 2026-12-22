@@ -14,7 +14,8 @@ sealed interface UiState {
     data object NeedDestinations : UiState
     /** created=false: no live export yet, the user must trigger creation. */
     data class Preparing(val created: Boolean) : UiState
-    data object Ready : UiState
+    /** Export ready to transfer. [bytes]/[parts] come from the manage listing (0 when unknown). */
+    data class Ready(val bytes: Long = 0, val parts: Int = 0) : UiState
     data class Transferring(val sent: Int) : UiState
     data object PausedWifi : UiState
     /** Session over (also used for paused-auth): offers re-login and recreate. */
@@ -41,6 +42,10 @@ class AppViewModel(
     @Volatile var ui: UiState = UiState.SignedOut
         private set(v) { field = v; listener?.invoke(v) }
 
+    /** Size of the ready export, remembered so the history can record it once the transfer completes. */
+    @Volatile var exportBytes: Long = 0
+        private set
+
     fun refresh() {
         if (!isSignedIn()) { ui = UiState.SignedOut; return }
         if (destCount() == 0) { ui = UiState.NeedDestinations; return }
@@ -48,7 +53,15 @@ class AppViewModel(
     }
 
     fun createExport() = async {
-        ui = guarded { if (create()) UiState.Preparing(created = true) else UiState.Failed(Txt.ERROR_GENERIC) }
+        ui = guarded {
+            // Re-check first: the user may already have an export (made here or on Google Takeout directly).
+            // Only POST a new one when none is live — never duplicate an existing export.
+            when (val a = action()) {
+                is ExportAction.Ready, ExportAction.Preparing -> map(a)
+                ExportAction.CreateNew ->
+                    if (create()) UiState.Preparing(created = true) else UiState.Failed(Txt.ERROR_GENERIC)
+            }
+        }
     }
 
     fun recreate() = createExport()
@@ -76,7 +89,7 @@ class AppViewModel(
     private fun map(a: ExportAction): UiState = when (a) {
         ExportAction.CreateNew -> UiState.Preparing(created = false)
         ExportAction.Preparing -> UiState.Preparing(created = true)
-        is ExportAction.Ready -> UiState.Ready
+        is ExportAction.Ready -> { exportBytes = a.bytes; UiState.Ready(a.bytes, a.parts) }
     }
 
     private fun guarded(f: () -> UiState): UiState = try { f() } catch (e: Exception) {

@@ -30,13 +30,35 @@ class AppViewModelTest {
         assertEquals(UiState.Preparing(created = true), v.ui)
     }
 
+    @Test fun createExportSkipsCreationWhenAnExportIsAlreadyAvailable() {
+        // The user may have made an export themselves: re-check before creating, never duplicate it.
+        action = { ExportAction.Ready("existing") }
+        val v = vm()
+        v.createExport()
+        assertEquals(0, created)
+        assertEquals(UiState.Ready(), v.ui)
+    }
+
+    @Test fun createExportSkipsCreationWhenOneIsAlreadyInProgress() {
+        action = { ExportAction.Preparing }
+        val v = vm()
+        v.createExport()
+        assertEquals(0, created)
+        assertEquals(UiState.Preparing(created = true), v.ui)
+    }
+
     @Test fun preparingIsPreparing() {
         assertEquals(UiState.Preparing(created = true), vm().apply { refresh() }.ui)
     }
 
     @Test fun readyIsReady() {
         action = { ExportAction.Ready("job") }
-        assertEquals(UiState.Ready, vm().apply { refresh() }.ui)
+        assertEquals(UiState.Ready(), vm().apply { refresh() }.ui)
+    }
+
+    @Test fun exportBytesRememberedForHistory() {
+        action = { ExportAction.Ready("job", bytes = 907_000_000_000L, parts = 9) }
+        assertEquals(907_000_000_000L, vm().apply { refresh() }.exportBytes)
     }
 
     @Test fun expiredSessionIsExpiredWithRecreate() {
@@ -98,8 +120,8 @@ class AppViewModelTest {
         val v = vm(); v.restore(TransferState.Running(3)); assertEquals(UiState.Transferring(3), v.ui)
         v.restore(TransferState.NeedsAttention(mapOf("nas" to emptyList()))); assertEquals(UiState.NeedsAttention(listOf("nas")), v.ui)
         action = { ExportAction.Ready("j") }
-        v.restore(TransferState.Done(5)); assertEquals(UiState.Ready, v.ui)   // terminal: refreshed, not pinned
-        v.restore(TransferState.Failed("x")); assertEquals(UiState.Ready, v.ui)
-        v.restore(null); assertEquals(UiState.Ready, v.ui)
+        v.restore(TransferState.Done(5)); assertEquals(UiState.Ready(), v.ui)   // terminal: refreshed, not pinned
+        v.restore(TransferState.Failed("x")); assertEquals(UiState.Ready(), v.ui)
+        v.restore(null); assertEquals(UiState.Ready(), v.ui)
     }
 }

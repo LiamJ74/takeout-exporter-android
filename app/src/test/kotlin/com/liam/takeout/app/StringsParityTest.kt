@@ -25,7 +25,9 @@ class StringsParityTest {
 
     @Test
     fun noBrandTokens() {
-        val banned = listOf("google", "gmail", "youtube")
+        // Text may name Google to explain the app's purpose (moving Google Photos); it must not
+        // impersonate Google (no logo — guarded by IconNeutralTest) nor claim unrelated brands.
+        val banned = listOf("gmail", "youtube")
         for (dir in listOf("values", "values-en")) for ((k, v) in load(dir)) {
             val s = "$k $v".lowercase()
             assertTrue(banned.none { it in s }, "$dir/$k contains a banned brand token")

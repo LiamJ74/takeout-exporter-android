@@ -84,4 +84,16 @@ class DestinationFactoryTest {
         assertEquals(TestResult(true), test(FakeDest { false }))
         assertEquals(TestResult(true), test(FakeDest { true }))
     }
+
+    /** The reported crash: KDriveBackend's constructor throws on a non-numeric drive id.
+     * Running the real build inside testBuilt must surface it as a result, never throw. */
+    @Test fun badKdriveDriveIdDoesNotCrashTest() {
+        val cfg = DestConfig("k", DestKind.KDRIVE, "Kdrive", driveId = "not-a-number")
+        val r = testBuilt { buildDestination(ctx, cfg, FakeSecrets(emptyMap()), File("."), { _, _ -> }) }
+        assertFalse(r.ok)
+        assertEquals("destinations_test_reason_bad_config", r.reasonKey)
+    }
+
+    @Test fun testBuiltSwallowsAnyThrow() =
+        assertEquals(TestResult(false, "destinations_test_reason_http"), testBuilt { error("boom") })
 }

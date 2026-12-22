@@ -16,11 +16,13 @@ import com.liam.takeout.app.dest.DestRepo
 import com.liam.takeout.app.dest.TestResult
 import com.liam.takeout.app.dest.buildDestination
 import com.liam.takeout.app.dest.freshConfig
-import com.liam.takeout.app.dest.test
+import com.liam.takeout.app.dest.testBuilt
 import com.liam.takeout.app.google.TakeoutClient
 import com.liam.takeout.app.google.UrlConnectionTransport
 import com.liam.takeout.app.google.fetchTokensBlocking
 import com.liam.takeout.app.google.hasSessionCookie
+import com.liam.takeout.app.settings.Prefs
+import com.liam.takeout.app.settings.allowTransfer
 import com.liam.takeout.app.transfer.PauseReason
 import com.liam.takeout.app.transfer.TransferEngine
 import com.liam.takeout.app.transfer.TransferHost
@@ -42,6 +44,8 @@ object Graph {
     private val db by lazy { Room.databaseBuilder(app, AppDatabase::class.java, "takeout.db").build() }
     private val secrets by lazy { SecretStore(app) }
     val dests by lazy { DestRepo(app, secrets) }
+    val settings by lazy { com.liam.takeout.app.ui.AppSettings(Prefs(app)) }
+    val history by lazy { com.liam.takeout.app.settings.History(app) }
     private val client by lazy {
         TakeoutClient(
             UrlConnectionTransport({ WebSettings.getDefaultUserAgent(app) }, { CookieManager.getInstance().getCookie(it) }),
@@ -55,14 +59,18 @@ object Graph {
             destCount = { dests.load().size },
             action = client::currentAction,
             create = client::create,
-            startTransfer = { if (unmetered()) TransferService.start(app) else TransferWorker.schedule(app) },
+            startTransfer = { if (canTransferNow()) TransferService.start(app) else TransferWorker.schedule(app) },
             async = { Thread(it).start() },
         )
     }
 
     fun init(context: Context) {
         app = context.applicationContext
-        TransferHost.observer = { last = it; vm.onTransfer(it) }
+        TransferHost.observer = {
+            last = it
+            if (it is TransferState.Done) history.recordTransfer(it.sent, vm.exportBytes) // moved off the phone
+            vm.onTransfer(it)
+        }
         TransferHost.engineFactory = { ctx, onState ->
             val urls = client.partUrls()
             TransferEngine(
@@ -74,7 +82,7 @@ object Graph {
                 layout = Layout.YEAR_MONTH, // ponytail: fixed v1 layout, no picker yet
                 tmpDir = tmp,
                 saveState = { db.campaignDao().save(it.toEntity()) },
-                signal = { if (unmetered()) null else PauseReason.WIFI }, // Wi-Fi only
+                signal = { if (canTransferNow()) null else PauseReason.WIFI }, // network policy + roaming guard
                 onState = onState,
             )
         }
@@ -83,10 +91,15 @@ object Graph {
     /** Last state seen by the service, replayed when the UI comes back. */
     @Volatile var last: TransferState? = null
 
-    fun testDest(cfg: DestConfig): TestResult = test(buildDestination(app, freshConfig(dests.load(), cfg), secrets, tmp, dests::learnHostKey))
+    // testBuilt catches construction failures too (e.g. a bad kDrive drive id throws at build) — never crashes the Test thread.
+    fun testDest(cfg: DestConfig): TestResult = testBuilt { buildDestination(app, freshConfig(dests.load(), cfg), secrets, tmp, dests::learnHostKey) }
 
-    private fun unmetered(): Boolean {
+    /** Current connection satisfies the user's network policy (Wi-Fi only vs mobile) and roaming guard. */
+    fun canTransferNow(): Boolean {
         val cm = app.getSystemService(ConnectivityManager::class.java)
-        return cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) == true
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        val unmetered = caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
+        val roaming = !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_ROAMING)
+        return allowTransfer(settings.network, settings.blockRoaming, unmetered, roaming)
     }
 }
