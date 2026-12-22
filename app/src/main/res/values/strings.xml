@@ -77,4 +77,24 @@
     <string name="field_user">Utilisateur</string>
     <string name="field_drive_id">Identifiant du drive</string>
     <string name="field_secret">Secret</string>
+    <string name="settings_title">Paramètres</string>
+    <string name="settings_appearance">Apparence</string>
+    <string name="settings_theme">Thème</string>
+    <string name="settings_mode">Mode</string>
+    <string name="mode_system">Système</string>
+    <string name="mode_light">Clair</string>
+    <string name="mode_dark">Sombre</string>
+    <string name="settings_network">Réseau</string>
+    <string name="network_wifi_only">Wi-Fi uniquement</string>
+    <string name="network_mobile">Données mobiles</string>
+    <string name="network_roaming_guard">Jamais en itinérance</string>
+    <string name="network_roaming_desc">Bloque le transfert en itinérance pour protéger votre forfait à l\'étranger.</string>
+    <string name="settings_data">Données</string>
+    <string name="settings_destinations_desc">Gérer vos destinations</string>
+    <string name="help_kdrive">L\'identifiant du Drive est le nombre dans l\'URL kdrive.infomaniak.com/app/drive/&lt;ID&gt;. Le secret est un jeton d\'application (kDrive → Préférences → Applications tierces).</string>
+    <string name="help_s3">Clé et secret dans la console du fournisseur (AWS IAM, Scaleway, Backblaze B2…). Le point d\'accès et la région figurent sur la page du bucket.</string>
+    <string name="help_webdav">Adresse WebDAV et identifiants dans les réglages de votre service (ex. Nextcloud → Fichiers → icône WebDAV). Le secret est votre mot de passe, ou un mot de passe d\'application.</string>
+    <string name="help_ftp">Hôte, port (21) et utilisateur fournis par votre hébergeur ou NAS. Le secret est le mot de passe FTP.</string>
+    <string name="help_sftp">Hôte, port (22) et utilisateur de votre serveur ou NAS SSH. Le secret est le mot de passe ; l\'empreinte de l\'hôte est épinglée à la première connexion.</string>
+    <string name="help_local">Choisissez un dossier de l\'appareil — aucune information de connexion n\'est requise.</string>
 </resources>

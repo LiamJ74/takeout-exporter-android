@@ -49,6 +49,15 @@ private fun fieldLabel(f: String) = when (f) {
     else -> R.string.field_label
 }
 
+private fun helpOf(k: DestKind) = when (k) {
+    DestKind.S3 -> R.string.help_s3
+    DestKind.WEBDAV -> R.string.help_webdav
+    DestKind.FTP -> R.string.help_ftp
+    DestKind.SFTP, DestKind.SCP -> R.string.help_sftp
+    DestKind.KDRIVE -> R.string.help_kdrive
+    DestKind.LOCAL -> R.string.help_local
+}
+
 private fun fieldsOf(k: DestKind) = when (k) {
     DestKind.S3 -> listOf("endpoint", "region", "bucket", "accessKey")
     DestKind.WEBDAV -> listOf("url", "user")
@@ -164,6 +173,10 @@ private fun AddForm(pickedTree: String?, onPickFolder: () -> Unit, onSave: (Dest
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 DestKind.entries.forEach { k -> FilterChip(kind == k, { kind = k }, { Text(stringResource(kindLabel(k))) }) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("ⓘ", color = P.Indigo, fontSize = 13.sp)
+                Text(stringResource(helpOf(kind)), color = P.Muted, fontSize = 12.5.sp, lineHeight = 17.sp)
             }
             (listOf("label") + fieldsOf(kind)).forEach { f ->
                 OutlinedTextField(v[f].orEmpty(), { v[f] = it }, label = { Text(stringResource(fieldLabel(f))) }, singleLine = true, modifier = Modifier.fillMaxWidth())

@@ -12,6 +12,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.liam.takeout.app.Graph
 import com.liam.takeout.app.R
 import com.liam.takeout.app.dest.DestConfig
@@ -34,6 +35,7 @@ fun AppNav(vm: AppViewModel, width: WindowWidthSizeClass) {
     val results = remember { mutableStateMapOf<String, TestResult>() }
     var picked by remember { mutableStateOf<String?>(null) }
     var showDests by remember { mutableStateOf(false) }
+    var showSettings by remember { mutableStateOf(false) }
 
     val signIn = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         if (it.resultCode == Activity.RESULT_OK) vm.refresh()
@@ -67,16 +69,26 @@ fun AppNav(vm: AppViewModel, width: WindowWidthSizeClass) {
     }
 
     Surface(Modifier.fillMaxSize().safeDrawingPadding(), color = com.liam.takeout.app.ui.theme.P.Bg) {
-        if (width == WindowWidthSizeClass.Compact) {
-            if (showDests) destPane(true)
-            else Column {
-                if (ui != UiState.SignedOut && ui != UiState.NeedDestinations)
-                    TextButton({ showDests = true }) { Text(stringResource(R.string.destinations_title)) }
-                Box(Modifier.weight(1f)) { step() }
+        if (showSettings) SettingsScreen(
+            Graph.settings, onBack = { showSettings = false },
+            onDestinations = { showSettings = false; showDests = true },
+        ) else Column(Modifier.fillMaxSize()) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.End) {
+                IconButton({ showSettings = true }) { GearIcon(22.dp, com.liam.takeout.app.ui.theme.P.Faint) }
             }
-        } else Row {
-            if (ui != UiState.SignedOut) Box(Modifier.weight(1f)) { destPane(ui == UiState.NeedDestinations) }
-            Box(Modifier.weight(1f)) { step() }
+            Box(Modifier.weight(1f)) {
+                if (width == WindowWidthSizeClass.Compact) {
+                    if (showDests) destPane(true)
+                    else Column {
+                        if (ui != UiState.SignedOut && ui != UiState.NeedDestinations)
+                            TextButton({ showDests = true }) { Text(stringResource(R.string.destinations_title)) }
+                        Box(Modifier.weight(1f)) { step() }
+                    }
+                } else Row {
+                    if (ui != UiState.SignedOut) Box(Modifier.weight(1f)) { destPane(ui == UiState.NeedDestinations) }
+                    Box(Modifier.weight(1f)) { step() }
+                }
+            }
         }
     }
 }

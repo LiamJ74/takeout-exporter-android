@@ -77,4 +77,24 @@
     <string name="field_user">User</string>
     <string name="field_drive_id">Drive ID</string>
     <string name="field_secret">Secret</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_theme">Theme</string>
+    <string name="settings_mode">Mode</string>
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="settings_network">Network</string>
+    <string name="network_wifi_only">Wi-Fi only</string>
+    <string name="network_mobile">Mobile data</string>
+    <string name="network_roaming_guard">Never while roaming</string>
+    <string name="network_roaming_desc">Blocks transfers while roaming to protect your plan abroad.</string>
+    <string name="settings_data">Data</string>
+    <string name="settings_destinations_desc">Manage your destinations</string>
+    <string name="help_kdrive">The Drive ID is the number in the URL kdrive.infomaniak.com/app/drive/&lt;ID&gt;. The secret is an app token (kDrive → Preferences → Third-party apps).</string>
+    <string name="help_s3">Key and secret from your provider console (AWS IAM, Scaleway, Backblaze B2…). Endpoint and region are on the bucket page.</string>
+    <string name="help_webdav">WebDAV address and credentials from your service settings (e.g. Nextcloud → Files → WebDAV icon). The secret is your password, or an app password.</string>
+    <string name="help_ftp">Host, port (21) and user from your host or NAS. The secret is the FTP password.</string>
+    <string name="help_sftp">Host, port (22) and user of your SSH server or NAS. The secret is the password; the host fingerprint is pinned on first connect.</string>
+    <string name="help_local">Pick a folder on the device — no connection details needed.</string>
 </resources>

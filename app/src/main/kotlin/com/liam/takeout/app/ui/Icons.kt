@@ -115,6 +115,12 @@ fun PlusIcon(size: Dp = 20.dp, color: Color = P.Indigo) = Glyph(size) {
 }
 
 @Composable
-fun BackIcon(size: Dp = 20.dp, color: Color = P.Ink) = Glyph(size) {
-    sp("M15 5l-7 7 7 7", color, 1.9f)
+fun BackIcon(size: Dp = 20.dp, color: Color = P.Ink, flip: Boolean = false) = Glyph(size) {
+    sp(if (flip) "M9 5l7 7-7 7" else "M15 5l-7 7 7 7", color, 1.9f)
+}
+
+@Composable
+fun GearIcon(size: Dp = 22.dp, color: Color = P.Ink) = Glyph(size) {
+    sp("M12 2.6l1.3 2.2 2.5-.5.4 2.5 2.2 1.3-1.1 2.3 1.1 2.3-2.2 1.3-.4 2.5-2.5-.5L12 21.4l-1.3-2.2-2.5.5-.4-2.5-2.2-1.3 1.1-2.3-1.1-2.3 2.2-1.3.4-2.5 2.5.5z", color, 1.6f)
+    sp("M15 12a3 3 0 11-6 0 3 3 0 016 0z", color, 1.6f)
 }

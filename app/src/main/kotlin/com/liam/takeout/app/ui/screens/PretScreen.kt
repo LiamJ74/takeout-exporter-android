@@ -29,7 +29,7 @@ fun PretScreen(dests: List<DestConfig>, onTransferAll: () -> Unit) {
         }
 
         Spacer(Modifier.weight(1f))
-        InfoNote(stringResource(R.string.ready_wifi_note), leading = { WifiIcon(17.dp, P.Faint) })
+        InfoNote(stringResource(R.string.ready_wifi_note))
         Spacer(Modifier.height(14.dp))
         PrimaryButton(stringResource(R.string.ready_cta), onTransferAll)
     }

@@ -23,9 +23,9 @@ import com.liam.takeout.app.ui.theme.P
 @Composable
 fun TransfertScreen(s: UiState, onSignIn: () -> Unit, onRecreate: () -> Unit, onResume: () -> Unit, onRetry: () -> Unit) {
     when (s) {
-        is UiState.Transferring -> Screen {
+        is UiState.Transferring -> Screen(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineSmall, color = P.Ink)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 ProgressRing(168.dp, fraction = null, stroke = 13.dp) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("${s.sent}", fontFamily = Grotesk, fontWeight = FontWeight.Bold, fontSize = 38.sp, color = P.Ink)
@@ -33,7 +33,7 @@ fun TransfertScreen(s: UiState, onSignIn: () -> Unit, onRecreate: () -> Unit, on
                     }
                 }
             }
-            InfoNote(stringResource(R.string.transfer_wifi_note), leading = { WifiIcon(16.dp, P.Faint) })
+            InfoNote(stringResource(R.string.transfer_wifi_note))
         }
 
         UiState.PausedWifi -> Status(
@@ -68,8 +68,8 @@ private fun Status(
     icon: (@Composable () -> Unit)? = null,
     primary: Pair<String, () -> Unit>? = null,
     secondary: Pair<String, () -> Unit>? = null,
-) = Screen {
-    Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+) = Screen(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
         if (icon != null) { icon(); Spacer(Modifier.height(20.dp)) }
         Text(title, style = MaterialTheme.typography.headlineSmall, color = P.Ink, textAlign = TextAlign.Center)
         Spacer(Modifier.height(12.dp))

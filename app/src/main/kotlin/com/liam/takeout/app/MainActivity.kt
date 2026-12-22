@@ -17,7 +17,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0) // transfer progress notification
         setContent {
-            TakeoutTheme { AppNav(Graph.vm, calculateWindowSizeClass(this).widthSizeClass) }
+            TakeoutTheme(Graph.settings) { AppNav(Graph.vm, calculateWindowSizeClass(this).widthSizeClass) }
         }
     }
 }
