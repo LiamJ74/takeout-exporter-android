@@ -51,8 +51,25 @@ class TransferEngine(
     private val userId: String? = null,
     private val signal: () -> PauseReason? = { null },
     private val onState: (TransferState) -> Unit = {},
+    private val maxRetries: Int = 3,
+    private val backoff: (Int) -> Unit = { Thread.sleep(1500L * it) },
 ) {
+    /**
+     * A hard [TransferState.Failed] is almost always transient (a blip mid-download). Anti-dup makes a
+     * re-run safe, so we retry silently before surfacing the error — the user asked for auto-refresh over
+     * a manual "Reprendre". Pauses, dest failures and Done surface immediately; only the catch-all retries.
+     * ponytail: fixed 3 tries + linear backoff; enough for a flaky link, bounded so a real fault still shows.
+     */
     fun run(): TransferState {
+        repeat(maxRetries) { i ->
+            val r = attempt()
+            if (r !is TransferState.Failed) return r
+            if (i < maxRetries - 1) backoff(i + 1) else return r.also(onState)
+        }
+        error("unreachable")
+    }
+
+    private fun attempt(): TransferState {
         val parts = (0 until partCount).map(partFile)
         var current = 0
         val failedDests = LinkedHashSet<String>()
@@ -82,7 +99,7 @@ class TransferEngine(
             saveState(state(pending))
             return TransferState.NeedsAttention(pending).also(onState)
         } catch (e: Exception) {
-            return TransferState.Failed(e.javaClass.simpleName).also(onState)
+            return TransferState.Failed(e.javaClass.simpleName) // retried by run(); emitted only once it gives up
         }
         saveState(state(result.pending))
         val s = if (result.pending.isEmpty()) TransferState.Done(result.sent)

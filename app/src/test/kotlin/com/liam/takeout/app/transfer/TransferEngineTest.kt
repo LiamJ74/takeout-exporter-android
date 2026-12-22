@@ -42,11 +42,12 @@ class TransferEngineTest {
         val downloads = mutableListOf<Int>()
         val saved = mutableListOf<CampaignState>()
         var onDownload: (Int) -> Unit = {}
-        fun engine() = TransferEngine(
+        fun engine(backoff: (Int) -> Unit = {}, onState: (TransferState) -> Unit = {}) = TransferEngine(
             partCount = blobs.size, partFile = { File(dir, "part$it.tgz") },
             download = { i, f -> onDownload(i); downloads += i; f.writeBytes(blobs[i]) },
             destinations = dests, store = store, layout = Layout.YEAR, tmpDir = File(dir, "tmp"),
             saveState = { saved += it }, jobId = "j", userId = "u",
+            backoff = backoff, onState = onState,
         )
     }
 
@@ -109,6 +110,28 @@ class TransferEngineTest {
         assertTrue(env.downloads.isEmpty())
         env.onDownload = {}
         assertEquals(TransferState.Done(2), env.engine().run())
+    }
+
+    @Test fun transient_failure_auto_retries_without_surfacing(@TempDir d: File) {
+        val dest = RecDest("A")
+        val env = Env(d, split("a.jpg" to "A", "a.jpg.json" to json, "b.jpg" to "B", "b.jpg.json" to json), listOf(dest))
+        var blips = 2 // first two attempts throw a non-network error (the catch-all Failed path)
+        env.onDownload = { if (blips > 0) { blips--; throw IllegalStateException("blip") } }
+        val seen = mutableListOf<TransferState>()
+        assertEquals(TransferState.Done(2), env.engine(backoff = {}, onState = { seen += it }).run())
+        assertFalse(seen.any { it is TransferState.Failed }) // retried silently, never flashed the error
+    }
+
+    @Test fun hard_failure_surfaces_after_retries(@TempDir d: File) {
+        val dest = RecDest("A")
+        val env = Env(d, split("a.jpg" to "A", "a.jpg.json" to json), listOf(dest))
+        var attempts = 0
+        env.onDownload = { attempts++; throw IllegalStateException("permanent") }
+        val seen = mutableListOf<TransferState>()
+        val s = env.engine(backoff = {}, onState = { seen += it }).run()
+        assertTrue(s is TransferState.Failed)
+        assertEquals(1, seen.count { it is TransferState.Failed }) // emitted once, only after giving up
+        assertEquals(3, attempts) // tried maxRetries times before surfacing
     }
 
     @Test fun missing_sidecar(@TempDir d: File) {
