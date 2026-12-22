@@ -6,6 +6,8 @@ Move your whole **Google Photos** library to **your** cloud, your NAS or your de
 
 Independent Android app. Not affiliated with or endorsed by Google. "Google Photos" is a trademark of Google LLC.
 
+<p align="center"><img src="docs/screenshots/onboarding.png" alt="Takeout Exporter onboarding screen" width="420"></p>
+
 ---
 
 ## No data is captured

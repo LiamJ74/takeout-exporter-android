@@ -6,6 +6,8 @@ Déplacez toute votre photothèque **Google Photos** vers **votre** cloud, votre
 
 Application Android indépendante. Non affiliée à Google, ni approuvée par Google. « Google Photos » est une marque de Google LLC.
 
+<p align="center"><img src="docs/screenshots/onboarding.png" alt="Écran d'accueil de Takeout Exporter" width="420"></p>
+
 ---
 
 ## On ne capture aucune donnée
