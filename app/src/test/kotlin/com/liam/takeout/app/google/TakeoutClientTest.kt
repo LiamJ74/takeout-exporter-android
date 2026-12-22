@@ -42,7 +42,7 @@ class TakeoutClientTest {
 
     @Test fun readyAction() {
         fake.manage = manage(completed = true)
-        assertEquals(ExportAction.Ready(job), client.currentAction())
+        assertEquals(ExportAction.Ready(job, 900, 2), client.currentAction())
         assertEquals(listOf("https://takeout.google.com/manage?hl=en"), fake.gets)
     }
 

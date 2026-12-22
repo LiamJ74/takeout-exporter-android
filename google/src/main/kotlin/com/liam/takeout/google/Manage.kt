@@ -6,7 +6,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.longOrNull
 
-data class ExportInfo(val jobId: String, val product: String, val completed: Boolean, val expired: Boolean)
+data class ExportInfo(
+    val jobId: String, val product: String, val completed: Boolean, val expired: Boolean,
+    val bytes: Long = 0, val parts: Int = 0,
+)
 
 /**
  * The manage page is a JS-rendered SPA: our GET returns the archive list embedded in an
@@ -31,9 +34,10 @@ fun parseManage(html: String): List<ExportInfo> {
         val jobId = a.str(1) ?: return@mapNotNull null
         val product = (a.getOrNull(7) as? JsonArray)
             ?.mapNotNull { (it as? JsonArray)?.str(1) }?.joinToString(", ").orEmpty()
-        val completed = (a.getOrNull(8) as? JsonArray)?.isNotEmpty() == true
+        val parts = (a.getOrNull(8) as? JsonArray)?.size ?: 0
+        val completed = parts > 0
         val expired = a.str(5) != null || a.long(21) == 1L // expired, or canceled: both unusable
-        ExportInfo(jobId, product, completed, expired)
+        ExportInfo(jobId, product, completed, expired, bytes = a.long(6) ?: 0, parts = parts)
     }
 }
 

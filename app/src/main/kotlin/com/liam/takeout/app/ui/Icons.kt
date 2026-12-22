@@ -33,6 +33,9 @@ private fun DrawScope.sr(x: Float, y: Float, w: Float, h: Float, r: Float, c: Co
 
 private fun DrawScope.fc(cx: Float, cy: Float, r: Float, c: Color) = drawCircle(c, r, Offset(cx, cy))
 
+private fun DrawScope.sc(cx: Float, cy: Float, r: Float, c: Color, w: Float) =
+    drawCircle(c, r, Offset(cx, cy), style = Stroke(w))
+
 /** Draws on a 0..24 grid regardless of [size]. Strokes are in grid units. */
 @Composable
 private fun Glyph(size: Dp, draw: DrawScope.() -> Unit) = Canvas(Modifier.sizeMod(size)) {
@@ -119,8 +122,15 @@ fun BackIcon(size: Dp = 20.dp, color: Color = P.Ink, flip: Boolean = false) = Gl
     sp(if (flip) "M9 5l7 7-7 7" else "M15 5l-7 7 7 7", color, 1.9f)
 }
 
+/** Settings glyph: three slider tracks with knobs — reads cleaner than a cog at 22dp.
+ *  Knobs are punched out with [P.Bg] (the top bar it sits on) so the rail shows through the ring. */
 @Composable
 fun GearIcon(size: Dp = 22.dp, color: Color = P.Ink) = Glyph(size) {
-    sp("M12 2.6l1.3 2.2 2.5-.5.4 2.5 2.2 1.3-1.1 2.3 1.1 2.3-2.2 1.3-.4 2.5-2.5-.5L12 21.4l-1.3-2.2-2.5.5-.4-2.5-2.2-1.3 1.1-2.3-1.1-2.3 2.2-1.3.4-2.5 2.5.5z", color, 1.6f)
-    sp("M15 12a3 3 0 11-6 0 3 3 0 016 0z", color, 1.6f)
+    val w = 1.8f
+    sp("M4 7.5h16", color, w)
+    sp("M4 12h16", color, w)
+    sp("M4 16.5h16", color, w)
+    for ((x, y) in listOf(14f to 7.5f, 8f to 12f, 16f to 16.5f)) {
+        fc(x, y, 2.9f, P.Bg); sc(x, y, 2.9f, color, w)
+    }
 }

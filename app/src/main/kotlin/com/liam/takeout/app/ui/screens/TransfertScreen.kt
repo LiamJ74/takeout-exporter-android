@@ -24,7 +24,10 @@ import com.liam.takeout.app.ui.theme.P
 fun TransfertScreen(s: UiState, onSignIn: () -> Unit, onRecreate: () -> Unit, onResume: () -> Unit, onRetry: () -> Unit) {
     when (s) {
         is UiState.Transferring -> Screen(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineSmall, color = P.Ink)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconTile(P.IndigoTint, size = 40.dp, corner = 12.dp) { ExportArrowIcon(22.dp, P.Indigo) }
+                Text(stringResource(R.string.transfer_title), style = MaterialTheme.typography.headlineSmall, color = P.Ink)
+            }
             Column(Modifier.fillMaxWidth().weight(1f), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                 ProgressRing(168.dp, fraction = null, stroke = 13.dp) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -33,7 +36,7 @@ fun TransfertScreen(s: UiState, onSignIn: () -> Unit, onRecreate: () -> Unit, on
                     }
                 }
             }
-            InfoNote(stringResource(R.string.transfer_wifi_note))
+            InfoNote(stringResource(R.string.transfer_wifi_note, networkLabel()))
         }
 
         UiState.PausedWifi -> Status(

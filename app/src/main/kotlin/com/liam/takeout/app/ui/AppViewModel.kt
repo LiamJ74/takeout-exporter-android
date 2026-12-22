@@ -14,7 +14,8 @@ sealed interface UiState {
     data object NeedDestinations : UiState
     /** created=false: no live export yet, the user must trigger creation. */
     data class Preparing(val created: Boolean) : UiState
-    data object Ready : UiState
+    /** Export ready to transfer. [bytes]/[parts] come from the manage listing (0 when unknown). */
+    data class Ready(val bytes: Long = 0, val parts: Int = 0) : UiState
     data class Transferring(val sent: Int) : UiState
     data object PausedWifi : UiState
     /** Session over (also used for paused-auth): offers re-login and recreate. */
@@ -84,7 +85,7 @@ class AppViewModel(
     private fun map(a: ExportAction): UiState = when (a) {
         ExportAction.CreateNew -> UiState.Preparing(created = false)
         ExportAction.Preparing -> UiState.Preparing(created = true)
-        is ExportAction.Ready -> UiState.Ready
+        is ExportAction.Ready -> UiState.Ready(a.bytes, a.parts)
     }
 
     private fun guarded(f: () -> UiState): UiState = try { f() } catch (e: Exception) {

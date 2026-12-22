@@ -25,7 +25,7 @@ class ManageTest {
 
     @Test fun completedPhotos() {
         val r = parseManage(manage(entry("ab12-cd34", completed = true)))
-        assertEquals(listOf(ExportInfo("ab12-cd34", "Google Photos", completed = true, expired = false)), r)
+        assertEquals(listOf(ExportInfo("ab12-cd34", "Google Photos", completed = true, expired = false, bytes = 900, parts = 2)), r)
     }
 
     @Test fun preparingPhotos() {
@@ -50,7 +50,7 @@ class ManageTest {
     }
 
     @Test fun nonPhotosProductStillParsed() {
-        assertEquals(listOf(ExportInfo("ab12", "Google Drive", completed = true, expired = false)),
+        assertEquals(listOf(ExportInfo("ab12", "Google Drive", completed = true, expired = false, bytes = 900, parts = 2)),
             parseManage(manage(entry("ab12", product = "Google Drive", completed = true))))
     }
 
@@ -62,10 +62,10 @@ class ManageTest {
             entry("e3", expired = true),
         ))
         assertEquals(listOf(
-            ExportInfo("c0", "Google Photos", completed = true, expired = false),
-            ExportInfo("c1", "Google Photos", completed = true, expired = false),
-            ExportInfo("x2", "Google Photos", completed = false, expired = true),
-            ExportInfo("e3", "Google Photos", completed = false, expired = true),
+            ExportInfo("c0", "Google Photos", completed = true, expired = false, bytes = 900, parts = 2),
+            ExportInfo("c1", "Google Photos", completed = true, expired = false, bytes = 900, parts = 2),
+            ExportInfo("x2", "Google Photos", completed = false, expired = true, bytes = 900, parts = 0),
+            ExportInfo("e3", "Google Photos", completed = false, expired = true, bytes = 900, parts = 0),
         ), r)
     }
 
@@ -76,6 +76,6 @@ class ManageTest {
             entry("done", completed = true),
             entry("e9", expired = true),
         )))
-        assertEquals(ExportAction.Ready("done"), action)
+        assertEquals(ExportAction.Ready("done", 900, 2), action)
     }
 }

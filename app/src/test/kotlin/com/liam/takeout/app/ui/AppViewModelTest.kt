@@ -36,7 +36,7 @@ class AppViewModelTest {
         val v = vm()
         v.createExport()
         assertEquals(0, created)
-        assertEquals(UiState.Ready, v.ui)
+        assertEquals(UiState.Ready(), v.ui)
     }
 
     @Test fun createExportSkipsCreationWhenOneIsAlreadyInProgress() {
@@ -53,7 +53,7 @@ class AppViewModelTest {
 
     @Test fun readyIsReady() {
         action = { ExportAction.Ready("job") }
-        assertEquals(UiState.Ready, vm().apply { refresh() }.ui)
+        assertEquals(UiState.Ready(), vm().apply { refresh() }.ui)
     }
 
     @Test fun expiredSessionIsExpiredWithRecreate() {
@@ -115,8 +115,8 @@ class AppViewModelTest {
         val v = vm(); v.restore(TransferState.Running(3)); assertEquals(UiState.Transferring(3), v.ui)
         v.restore(TransferState.NeedsAttention(mapOf("nas" to emptyList()))); assertEquals(UiState.NeedsAttention(listOf("nas")), v.ui)
         action = { ExportAction.Ready("j") }
-        v.restore(TransferState.Done(5)); assertEquals(UiState.Ready, v.ui)   // terminal: refreshed, not pinned
-        v.restore(TransferState.Failed("x")); assertEquals(UiState.Ready, v.ui)
-        v.restore(null); assertEquals(UiState.Ready, v.ui)
+        v.restore(TransferState.Done(5)); assertEquals(UiState.Ready(), v.ui)   // terminal: refreshed, not pinned
+        v.restore(TransferState.Failed("x")); assertEquals(UiState.Ready(), v.ui)
+        v.restore(null); assertEquals(UiState.Ready(), v.ui)
     }
 }
