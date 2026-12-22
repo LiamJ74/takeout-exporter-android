@@ -8,8 +8,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -18,6 +23,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.core.os.LocaleListCompat
 import com.liam.takeout.app.R
 import com.liam.takeout.app.settings.NetworkPolicy
 import com.liam.takeout.app.settings.ThemeMode
@@ -51,6 +58,8 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onDestinations: ()
                 )
             }
 
+            Section(stringResource(R.string.settings_language)) { LanguageRow() }
+
             Section(stringResource(R.string.settings_network)) {
                 Segmented(
                     listOf(
@@ -75,6 +84,52 @@ fun SettingsScreen(settings: AppSettings, onBack: () -> Unit, onDestinations: ()
         }
     }
 }
+
+/** A language and its endonym (own-language name), shown in the picker. tag = BCP47 for setApplicationLocales. */
+private data class Lang(val tag: String, val native: String)
+
+private val LANGUAGES = listOf(
+    Lang("fr", "Français"), Lang("en", "English"), Lang("es", "Español"),
+    Lang("pt", "Português"), Lang("pt-BR", "Português (Brasil)"), Lang("de", "Deutsch"),
+    Lang("it", "Italiano"), Lang("nl", "Nederlands"), Lang("ru", "Русский"),
+    Lang("uk", "Українська"), Lang("pl", "Polski"), Lang("cs", "Čeština"),
+    Lang("ro", "Română"), Lang("hu", "Magyar"), Lang("el", "Ελληνικά"),
+    Lang("tr", "Türkçe"), Lang("sv", "Svenska"), Lang("da", "Dansk"),
+    Lang("nb", "Norsk"), Lang("fi", "Suomi"), Lang("ar", "العربية"),
+    Lang("he", "עברית"), Lang("hi", "हिन्दी"), Lang("th", "ไทย"),
+    Lang("vi", "Tiếng Việt"), Lang("id", "Bahasa Indonesia"), Lang("ja", "日本語"),
+    Lang("ko", "한국어"), Lang("zh-CN", "简体中文"), Lang("zh-TW", "繁體中文"),
+)
+
+/** Per-app language: AppCompat applies and persists it (framework LocaleManager on API 33+). */
+@Composable
+private fun LanguageRow() {
+    var open by remember { mutableStateOf(false) }
+    val locales = AppCompatDelegate.getApplicationLocales()
+    val tag = if (locales.isEmpty) "" else locales.toLanguageTags().substringBefore(',')
+    val label = if (tag.isEmpty()) stringResource(R.string.language_system)
+    else LANGUAGES.firstOrNull { it.tag.equals(tag, ignoreCase = true) }?.native ?: tag
+    LinkRow(stringResource(R.string.settings_language), label) { open = true }
+    if (open) Dialog(onDismissRequest = { open = false }) {
+        Surface(shape = RoundedCornerShape(18.dp), color = P.Card, border = androidx.compose.foundation.BorderStroke(1.dp, P.Border)) {
+            Column(Modifier.heightIn(max = 540.dp).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+                val pick = { t: String ->
+                    AppCompatDelegate.setApplicationLocales(if (t.isEmpty()) LocaleListCompat.getEmptyLocaleList() else LocaleListCompat.forLanguageTags(t))
+                    open = false
+                }
+                LangRow(stringResource(R.string.language_system), tag.isEmpty()) { pick("") }
+                LANGUAGES.forEach { l -> LangRow(l.native, l.tag.equals(tag, ignoreCase = true)) { pick(l.tag) } }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LangRow(name: String, selected: Boolean, onClick: () -> Unit) =
+    Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, Modifier.weight(1f), color = if (selected) P.Indigo else P.Ink, fontSize = 15.sp, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+        if (selected) CheckLineIcon(18.dp, P.Indigo)
+    }
 
 @Composable
 private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) = AppCard(Modifier.fillMaxWidth()) {

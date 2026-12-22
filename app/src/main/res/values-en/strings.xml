@@ -104,6 +104,8 @@
     <string name="network_mobile">Mobile data</string>
     <string name="network_roaming_guard">Never while roaming</string>
     <string name="network_roaming_desc">Blocks transfers while roaming to protect your plan abroad.</string>
+    <string name="settings_language">Language</string>
+    <string name="language_system">System default</string>
     <string name="settings_data">Data</string>
     <string name="settings_destinations_desc">Manage your destinations</string>
     <string name="help_kdrive">The Drive ID is the number in the URL kdrive.infomaniak.com/app/drive/&lt;ID&gt;. The secret is an app token (kDrive → Preferences → Third-party apps).</string>

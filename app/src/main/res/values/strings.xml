@@ -104,6 +104,8 @@
     <string name="network_mobile">Données mobiles</string>
     <string name="network_roaming_guard">Jamais en itinérance</string>
     <string name="network_roaming_desc">Bloque le transfert en itinérance pour protéger votre forfait à l\'étranger.</string>
+    <string name="settings_language">Langue</string>
+    <string name="language_system">Système (par défaut)</string>
     <string name="settings_data">Données</string>
     <string name="settings_destinations_desc">Gérer vos destinations</string>
     <string name="help_kdrive">L\'identifiant du Drive est le nombre dans l\'URL kdrive.infomaniak.com/app/drive/&lt;ID&gt;. Le secret est un jeton d\'application (kDrive → Préférences → Applications tierces).</string>
